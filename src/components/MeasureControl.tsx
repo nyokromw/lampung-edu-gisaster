@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, useCallback } from 'react'
+import { useI18n } from '@/lib/i18n'
 import L from 'leaflet'
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function MeasureControl({ map, onToolStateChange }: Props) {
+  const { t: tr } = useI18n()
   const [mode, setMode] = useState<'none' | 'distance' | 'area'>('none')
   const [result, setResult] = useState('')
   const pointsRef = useRef<L.LatLng[]>([])
@@ -108,28 +110,28 @@ export default function MeasureControl({ map, onToolStateChange }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Pengukuran</p>
+        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">{tr('Pengukuran')}</p>
         <div className="flex gap-2">
           <button
             className={`flex-1 text-xs py-2.5 rounded-xl font-medium border transition-all flex items-center justify-center gap-1.5
               ${mode === 'distance' ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-200' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:bg-blue-50'}`}
             onClick={() => activateMode('distance')}
           >
-            📏 Jarak
+            📏 {tr('Jarak')}
           </button>
           <button
             className={`flex-1 text-xs py-2.5 rounded-xl font-medium border transition-all flex items-center justify-center gap-1.5
               ${mode === 'area' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-200' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:bg-emerald-50'}`}
             onClick={() => activateMode('area')}
           >
-            ⬡ Luas
+            ⬡ {tr('Luas')}
           </button>
         </div>
       </div>
 
       {mode !== 'none' && (
         <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-          <p className="text-[11px] text-gray-500 mb-1">Klik di peta untuk menambah titik pengukuran</p>
+          <p className="text-[11px] text-gray-500 mb-1">{tr('Klik di peta untuk menambah titik pengukuran')}</p>
           {result && (
             <div className={`text-sm font-bold mt-2 ${mode === 'distance' ? 'text-blue-600' : 'text-emerald-600'}`}>
               {result}
@@ -139,7 +141,7 @@ export default function MeasureControl({ map, onToolStateChange }: Props) {
             className="mt-2 w-full text-xs text-gray-500 bg-white border border-gray-200 rounded-lg py-1.5 hover:bg-gray-100 transition-all"
             onClick={resetAll}
           >
-            Reset Pengukuran
+            {tr('Reset Pengukuran')}
           </button>
         </div>
       )}
@@ -147,7 +149,7 @@ export default function MeasureControl({ map, onToolStateChange }: Props) {
       {mode === 'none' && (
         <div className="text-center py-6">
           <p className="text-2xl mb-2">📐</p>
-          <p className="text-xs text-gray-400">Pilih mode ukur jarak atau luas,<br/>lalu klik titik-titik di peta</p>
+          <p className="text-xs text-gray-400">{tr('Pilih mode ukur jarak atau luas,')}<br/>{tr('lalu klik titik-titik di peta')}</p>
         </div>
       )}
     </div>

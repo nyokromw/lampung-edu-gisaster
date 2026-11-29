@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/lib/i18n'
 import L from 'leaflet'
 import * as turf from '@turf/turf'
 
@@ -237,6 +238,7 @@ const MODE_CARDS: { mode: Mode; icon: string; judul: string; desc: string }[] = 
 ]
 
 export default function OverlayControl({ layers, onIntersectResult, onHasilLayer, onClearHasilLayer, onRequestActivateLayer }: Props) {
+  const { t: tr } = useI18n()
   // ── Wizard ──
   const [step, setStep] = useState<Step>(1)
   const [mode, setMode] = useState<Mode | null>(null)
@@ -409,7 +411,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
       })
 
       if (selectedWilayah.length > 0) {
-        setProgress('Memotong bencana ke wilayah terpilih...')
+        setProgress(tr('Memotong bencana ke wilayah terpilih...'))
         await sleep(10)
         polygons = clipToAdmin(polygons)
       }
@@ -422,7 +424,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
       for (let li = 0; li < selectedFasilitasIds.length; li++) {
         const fL = layers.find(l => l.info.id === selectedFasilitasIds[li])
         if (!fL) continue
-        setProgress(`Memuat ${fL.info.nama}...`)
+        setProgress(tr('Memuat {x}...', { x: fL.info.nama }))
         const fasGeo = normalizeGeoJSON(await fetch(fL.info.file_url).then(r => r.json()))
         const seenCoords = new Set<string>()
 
@@ -473,7 +475,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
       setHasilFasilitas(terdampak)
       setSudahAnalisis(true)
       setProgress('')
-      setRingkasan(terdampak.length === 0 ? 'Tidak ada fasilitas terdampak' : `${terdampak.length} fasilitas terdampak ditemukan`)
+      setRingkasan(terdampak.length === 0 ? tr('Tidak ada fasilitas terdampak') : tr('{n} fasilitas terdampak ditemukan', { n: terdampak.length }))
 
       const bencanaNama = layers.find(l => l.info.id === selectedBencana)?.info.nama || 'Bencana'
       const geojson = { type: 'FeatureCollection', features: intersectFeatures }
@@ -552,7 +554,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
       setHasilAdmin(hasil)
       setSudahAnalisis(true)
       setProgress('')
-      setRingkasan(hasil.length === 0 ? 'Tidak ada wilayah terdampak' : `Kerawanan terpetakan di ${hasil.length} kecamatan/wilayah`)
+      setRingkasan(hasil.length === 0 ? tr('Tidak ada wilayah terdampak') : tr('Kerawanan terpetakan di {n} kecamatan/wilayah', { n: hasil.length }))
 
       const bencanaNama = layers.find(l => l.info.id === selectedBencana)?.info.nama || 'Bencana'
       const geojson = { type: 'FeatureCollection', features: intersectFeatures }
@@ -585,10 +587,10 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
         ['Polygon', 'MultiPolygon'].includes(f.geometry?.type))
 
       if (selectedWilayah.length > 0) {
-        setProgress('Memotong bencana ke wilayah...')
+        setProgress(tr('Memotong bencana ke wilayah...'))
         await sleep(10)
         bencanaBahaya = clipToAdmin(bencanaBahaya)
-        setProgress('Memotong faktor ke wilayah...')
+        setProgress(tr('Memotong faktor ke wilayah...'))
         await sleep(10)
         faktorFeatures = clipToAdmin(faktorFeatures)
       }
@@ -650,8 +652,8 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
       setProgress('')
       const top = [...hasil].sort((a, b) => b.persen - a.persen)[0]
       setRingkasan(top && top.persen > 0
-        ? `Kelas "${top.label}" paling berasosiasi dengan zona bahaya (${top.persen}%)`
-        : `${hasil.length} kelas faktor dianalisis`)
+        ? tr('Kelas "{k}" paling berasosiasi dengan zona bahaya ({p}%)', { k: top.label, p: top.persen })
+        : tr('{n} kelas faktor dianalisis', { n: hasil.length }))
 
       const bencanaNama = layers.find(l => l.info.id === selectedBencana)?.info.nama || 'Bencana'
       const faktorNama = layers.find(l => l.info.id === selectedFaktor)?.info.nama || 'Faktor'
@@ -679,7 +681,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
   // UI — Wizard 3 langkah
   // ─────────────────────────────────────────────────────────────
 
-  const stepLabels = ['Jenis', 'Bencana', 'Atur & Jalankan']
+  const stepLabels = [tr('Jenis'), tr('Bencana'), tr('Atur & Jalankan')]
 
   const Stepper = () => (
     <div className="flex items-center justify-center gap-0 py-1">
@@ -701,7 +703,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
   const BackButton = ({ to }: { to: Step }) => (
     <button onClick={() => setStep(to)}
       className="text-[10px] text-gray-500 hover:text-gray-700 flex items-center gap-1 transition-all">
-      <span>←</span> Kembali
+      <span>←</span> {tr('Kembali')}
     </button>
   )
 
@@ -709,20 +711,20 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
   if (sudahAnalisis) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Analisis Overlay</p>
+        <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">{tr('Analisis Overlay')}</p>
         <div className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-start gap-2">
           <span className="text-green-600 text-sm flex-shrink-0">✓</span>
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold text-green-800">Analisis selesai</p>
+            <p className="text-[11px] font-semibold text-green-800">{tr('Analisis selesai')}</p>
             <p className="text-[10px] text-green-700 mt-0.5">{ringkasan}</p>
             <p className="text-[9px] text-green-600/70 mt-1">
-              Hasil ditampilkan di peta dan legenda kanan — warna serta kelas bisa diatur di sana.
+              {tr('Hasil ditampilkan di peta dan legenda kanan — warna serta kelas bisa diatur di sana.')}
             </p>
           </div>
         </div>
         <button onClick={resetAnalisis}
           className="w-full text-xs bg-blue-950 text-white py-2.5 rounded-xl font-semibold hover:bg-blue-900 transition-all">
-          Analisis Baru
+          {tr('Analisis Baru')}
         </button>
       </div>
     )
@@ -730,13 +732,13 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
 
   return (
     <div className="flex flex-col gap-3 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 220px)' }}>
-      <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider sticky top-0 bg-gray-50 pb-1 z-10">Analisis Overlay</p>
+      <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider sticky top-0 bg-gray-50 pb-1 z-10">{tr('Analisis Overlay')}</p>
       <Stepper />
 
       {/* ════════ STEP 1: Pilih jenis analisis ════════ */}
       {step === 1 && (
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] text-gray-600 font-medium">Apa yang ingin kamu analisis?</p>
+          <p className="text-[11px] text-gray-600 font-medium">{tr('Apa yang ingin kamu analisis?')}</p>
           {MODE_CARDS.map(c => (
             <button key={c.mode}
               onClick={() => { setMode(c.mode); resetHasil(); setStep(2) }}
@@ -744,8 +746,8 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
               <div className="flex items-start gap-2.5">
                 <span className="text-xl flex-shrink-0 group-hover:scale-110 transition-transform">{c.icon}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[12px] font-bold text-gray-800 group-hover:text-blue-900">{c.judul}</p>
-                  <p className="text-[10px] text-gray-500 mt-0.5 leading-snug">{c.desc}</p>
+                  <p className="text-[12px] font-bold text-gray-800 group-hover:text-blue-900">{tr(c.judul)}</p>
+                  <p className="text-[10px] text-gray-500 mt-0.5 leading-snug">{tr(c.desc)}</p>
                 </div>
                 <span className="text-gray-300 group-hover:text-blue-500 transition-colors flex-shrink-0 mt-1">›</span>
               </div>
@@ -759,25 +761,25 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <BackButton to={1} />
-            <span className="text-[9px] text-gray-400">{MODE_CARDS.find(c => c.mode === mode)?.judul}</span>
+            <span className="text-[9px] text-gray-400">{tr(MODE_CARDS.find(c => c.mode === mode)?.judul || '')}</span>
           </div>
 
-          <p className="text-[11px] text-gray-600 font-medium">Pilih peta bencana yang mau dianalisis</p>
+          <p className="text-[11px] text-gray-600 font-medium">{tr('Pilih peta bencana yang mau dianalisis')}</p>
 
           {bencanaLayers.length === 0 && layers.filter(l => l.info.has_tingkat).length === 0 ? (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col gap-2">
-              <p className="text-[11px] text-amber-800 font-medium">Belum ada layer bencana aktif</p>
-              <p className="text-[10px] text-amber-700">Aktifkan dulu layer bencana (misalnya Rawan Banjir) dari daftar layer.</p>
+              <p className="text-[11px] text-amber-800 font-medium">{tr('Belum ada layer bencana aktif')}</p>
+              <p className="text-[10px] text-amber-700">{tr('Aktifkan dulu layer bencana (misalnya Rawan Banjir) dari daftar layer.')}</p>
               <button onClick={() => onRequestActivateLayer?.()}
                 className="w-full text-[11px] bg-amber-600 text-white py-2 rounded-lg font-semibold hover:bg-amber-700 transition-all">
-                Buka Daftar Layer
+                {tr('Buka Daftar Layer')}
               </button>
             </div>
           ) : (
             <>
               <select className="w-full text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-2.5 text-gray-700 focus:outline-none focus:border-blue-400"
                 value={selectedBencana} onChange={e => handlePilihBencana(e.target.value)}>
-                <option value="">Pilih layer bencana aktif</option>
+                <option value="">{tr('Pilih layer bencana aktif')}</option>
                 {(bencanaLayers.length > 0 ? bencanaLayers : layers.filter(l => l.info.has_tingkat)).map(l => (
                   <option key={l.info.id} value={l.info.id}>{l.info.nama}</option>
                 ))}
@@ -791,7 +793,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
               )}
 
               {mode !== 'fasilitas' && selectedBencana && bencanaGeoJSON && (
-                <p className="text-[9px] text-gray-400">Semua tingkat kerawanan otomatis dianalisis</p>
+                <p className="text-[9px] text-gray-400">{tr('Semua tingkat kerawanan otomatis dianalisis')}</p>
               )}
 
               <button onClick={() => setStep(3)} disabled={!selectedBencana || !bencanaGeoJSON}
@@ -808,20 +810,20 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <BackButton to={2} />
-            <span className="text-[9px] text-gray-400">{MODE_CARDS.find(c => c.mode === mode)?.judul}</span>
+            <span className="text-[9px] text-gray-400">{tr(MODE_CARDS.find(c => c.mode === mode)?.judul || '')}</span>
           </div>
 
           {/* ── Checklist Tingkat (mode fasilitas saja) ── */}
           {mode === 'fasilitas' && tingkatOptions.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[10px] text-gray-500">Tingkat Kerawanan</label>
+                <label className="text-[10px] text-gray-500">{tr('Tingkat Kerawanan')}</label>
                 <button onClick={() => setSelectedTingkatList(selectedTingkatList.length === tingkatOptions.length ? [] : [...tingkatOptions])}
                   className="text-[9px] text-slate-600 hover:underline">
-                  {selectedTingkatList.length === tingkatOptions.length ? 'Hapus semua' : 'Pilih semua'}
+                  {tr(selectedTingkatList.length === tingkatOptions.length ? 'Hapus semua' : 'Pilih semua')}
                 </button>
               </div>
-              <p className="text-[9px] text-gray-400 mb-1">{selectedTingkatList.length === 0 ? 'Kosong = semua tingkat' : `${selectedTingkatList.length} tingkat dipilih`}</p>
+              <p className="text-[9px] text-gray-400 mb-1">{selectedTingkatList.length === 0 ? tr('Kosong = semua tingkat') : tr('{n} tingkat dipilih', { n: selectedTingkatList.length })}</p>
               <div className="flex flex-col gap-0.5 border border-gray-200 rounded-lg p-1.5 bg-white">
                 {tingkatOptions.map(t => (
                   <label key={t} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 px-1 py-0.5 rounded">
@@ -840,20 +842,20 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
           {mode === 'fasilitas' && (
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[10px] text-gray-500">Layer Fasilitas</label>
+                <label className="text-[10px] text-gray-500">{tr('Layer Fasilitas')}</label>
                 {fasilitasLayers.length > 0 && (
                   <button onClick={() => setSelectedFasilitasIds(selectedFasilitasIds.length === fasilitasLayers.length ? [] : fasilitasLayers.map(l => l.info.id))}
                     className="text-[9px] text-slate-600 hover:underline">
-                    {selectedFasilitasIds.length === fasilitasLayers.length ? 'Hapus semua' : 'Pilih semua'}
+                    {tr(selectedFasilitasIds.length === fasilitasLayers.length ? 'Hapus semua' : 'Pilih semua')}
                   </button>
                 )}
               </div>
               {fasilitasLayers.length === 0 ? (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 flex flex-col gap-1.5">
-                  <p className="text-[10px] text-amber-800">Belum ada layer fasilitas aktif</p>
+                  <p className="text-[10px] text-amber-800">{tr('Belum ada layer fasilitas aktif')}</p>
                   <button onClick={() => onRequestActivateLayer?.()}
                     className="w-full text-[10px] bg-amber-600 text-white py-1.5 rounded-lg font-semibold hover:bg-amber-700 transition-all">
-                    Buka Daftar Layer
+                    {tr('Buka Daftar Layer')}
                   </button>
                 </div>
               ) : (
@@ -874,22 +876,22 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
           {/* ── Layer Faktor (mode faktor) ── */}
           {mode === 'faktor' && (
             <div>
-              <label className="text-[10px] text-gray-500 block mb-1">Layer Faktor Bencana</label>
+              <label className="text-[10px] text-gray-500 block mb-1">{tr('Layer Faktor Bencana')}</label>
               <select className="w-full text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-700 focus:outline-none focus:border-blue-400"
                 value={selectedFaktor} onChange={e => handlePilihFaktor(e.target.value)}>
-                <option value="">Pilih layer faktor aktif</option>
+                <option value="">{tr('Pilih layer faktor aktif')}</option>
                 {faktorLayers.map(l => <option key={l.info.id} value={l.info.id}>{l.info.nama}</option>)}
               </select>
               {faktorLayers.length === 0 ? (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-1.5 flex flex-col gap-1.5">
-                  <p className="text-[10px] text-amber-800">Belum ada layer faktor aktif</p>
+                  <p className="text-[10px] text-amber-800">{tr('Belum ada layer faktor aktif')}</p>
                   <button onClick={() => onRequestActivateLayer?.()}
                     className="w-full text-[10px] bg-amber-600 text-white py-1.5 rounded-lg font-semibold hover:bg-amber-700 transition-all">
-                    Buka Daftar Layer
+                    {tr('Buka Daftar Layer')}
                   </button>
                 </div>
               ) : selectedFaktor && (
-                <p className="text-[9px] text-gray-400 mt-1">Semua kelas faktor otomatis dianalisis</p>
+                <p className="text-[9px] text-gray-400 mt-1">{tr('Semua kelas faktor otomatis dianalisis')}</p>
               )}
             </div>
           )}
@@ -897,34 +899,34 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
           {/* ── Administrasi + ceklist kecamatan (semua mode; wajib di mode wilayah) ── */}
           <div className={mode === 'administrasi' ? '' : 'border border-dashed border-gray-200 rounded-xl p-2.5'}>
             <label className="text-[10px] text-gray-500 block mb-1">
-              {mode === 'administrasi' ? 'Layer Batas Administrasi' : 'Batasi Wilayah (opsional)'}
+              {tr(mode === 'administrasi' ? 'Layer Batas Administrasi' : 'Batasi Wilayah (opsional)')}
             </label>
             <select className="w-full text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-700 focus:outline-none focus:border-blue-400"
               value={selectedAdmin} onChange={e => handlePilihAdmin(e.target.value)}>
-              <option value="">{mode === 'administrasi' ? 'Pilih layer administrasi' : 'Tanpa batas wilayah'}</option>
+              <option value="">{tr(mode === 'administrasi' ? 'Pilih layer administrasi' : 'Tanpa batas wilayah')}</option>
               {adminLayers.map(l => <option key={l.info.id} value={l.info.id}>{l.info.nama}</option>)}
             </select>
             {adminLayers.length === 0 && mode === 'administrasi' && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-1.5 flex flex-col gap-1.5">
-                <p className="text-[10px] text-amber-800">Belum ada layer administrasi aktif</p>
+                <p className="text-[10px] text-amber-800">{tr('Belum ada layer administrasi aktif')}</p>
                 <button onClick={() => onRequestActivateLayer?.()}
                   className="w-full text-[10px] bg-amber-600 text-white py-1.5 rounded-lg font-semibold hover:bg-amber-700 transition-all">
-                  Buka Daftar Layer
+                  {tr('Buka Daftar Layer')}
                 </button>
               </div>
             )}
             {adminWilayahOptions.length > 0 && (
               <div className="mt-2">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10px] text-gray-500">Kecamatan</label>
+                  <label className="text-[10px] text-gray-500">{tr('Kecamatan')}</label>
                   <button onClick={() => setSelectedWilayah(selectedWilayah.length === adminWilayahOptions.length ? [] : [...adminWilayahOptions])}
                     className="text-[9px] text-slate-600 hover:underline">
-                    {selectedWilayah.length === adminWilayahOptions.length ? 'Hapus semua' : 'Pilih semua'}
+                    {tr(selectedWilayah.length === adminWilayahOptions.length ? 'Hapus semua' : 'Pilih semua')}
                   </button>
                 </div>
                 <p className="text-[9px] text-gray-400 mb-1">
                   {selectedWilayah.length === 0
-                    ? (mode === 'administrasi' ? 'Kosong = semua kecamatan dianalisis' : 'Kosong = seluruh area (tanpa pemotongan)')
+                    ? tr(mode === 'administrasi' ? 'Kosong = semua kecamatan dianalisis' : 'Kosong = seluruh area (tanpa pemotongan)')
                     : `${selectedWilayah.length} kecamatan dipilih`}
                 </p>
                 <div className="flex flex-col gap-y-0.5 max-h-52 overflow-y-auto border border-gray-200 rounded-lg p-1.5 bg-white">
@@ -944,7 +946,7 @@ export default function OverlayControl({ layers, onIntersectResult, onHasilLayer
           {/* ── Tombol analisis ── */}
           <button onClick={runAnalisis} disabled={!canAnalisis || loading}
             className="w-full text-xs bg-blue-950 text-white py-2.5 rounded-xl font-semibold hover:bg-blue-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-            {loading ? 'Menganalisis...' : 'Jalankan Analisis'}
+            {tr(loading ? 'Menganalisis...' : 'Jalankan Analisis')}
           </button>
 
           {loading && progress && (

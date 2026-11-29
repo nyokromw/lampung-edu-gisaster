@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, useMemo } from 'react'
+import { useI18n } from '@/lib/i18n'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import dynamic from 'next/dynamic'
@@ -173,6 +174,7 @@ function parseInstruksi(teks: string): BarisInstruksi[] {
 function BlokInstruksi({ teks, variant = 'biru', judul }: {
   teks?: string; variant?: 'biru' | 'putih'; judul?: string
 }) {
+  const { t: tr } = useI18n()
   const baris = parseInstruksi(teks || '')
   if (baris.length === 0) return null
   const biru = variant === 'biru'
@@ -258,6 +260,7 @@ function BahanBacaan({ text }: { text: string }) {
 function TtsPlayer({ a, value, onChange, revealed, locked }: {
   a: Aktivitas; value: Record<string, string>; onChange: (v: Record<string, string>) => void; revealed: boolean; locked: boolean
 }) {
+  const { t: tr } = useI18n()
   const kata = a.tts_kata || []
   const view = useMemo(() => buildTtsView(kata), [kata])
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -294,7 +297,7 @@ function TtsPlayer({ a, value, onChange, revealed, locked }: {
     return () => window.removeEventListener('resize', compute)
   }, [view.cols])
 
-  if (kata.length === 0) return <p className="text-sm text-gray-400 italic">Grid TTS belum disusun oleh guru.</p>
+  if (kata.length === 0) return <p className="text-sm text-gray-400 italic">{tr('Grid TTS belum disusun oleh guru.')}</p>
 
   const CELL = cellSize
   const fontPx = Math.max(9, Math.round(CELL * 0.45))
@@ -369,7 +372,7 @@ function TtsPlayer({ a, value, onChange, revealed, locked }: {
                         <span className="absolute top-0 left-0.5 font-bold text-blue-600 z-10 pointer-events-none" style={{ fontSize: numPx }}>{cell.nums.join('/')}</span>
                       )}
                       <div className="w-full h-full flex items-center justify-center font-bold uppercase bg-slate-200 border border-slate-300 text-slate-600 select-none"
-                        style={{ fontSize: fontPx }} title="Huruf petunjuk">{cell.letter}</div>
+                        style={{ fontSize: fontPx }} title={tr('Huruf petunjuk')}>{cell.letter}</div>
                     </div>
                   )
                 }
@@ -420,7 +423,7 @@ function TtsPlayer({ a, value, onChange, revealed, locked }: {
       <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
         {mendatar.length > 0 && (
           <div>
-            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2 pb-1 border-b border-gray-100">Mendatar</p>
+            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2 pb-1 border-b border-gray-100">{tr('Mendatar')}</p>
             <ol className="flex flex-col gap-1.5">
               {mendatar.map(k => (
                 <li key={`m${k.nomor}`} className="text-[13px] text-gray-700 leading-relaxed">
@@ -433,7 +436,7 @@ function TtsPlayer({ a, value, onChange, revealed, locked }: {
         )}
         {menurun.length > 0 && (
           <div>
-            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2 pb-1 border-b border-gray-100">Menurun</p>
+            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2 pb-1 border-b border-gray-100">{tr('Menurun')}</p>
             <ol className="flex flex-col gap-1.5">
               {menurun.map(k => (
                 <li key={`d${k.nomor}`} className="text-[13px] text-gray-700 leading-relaxed">
@@ -479,6 +482,7 @@ const LINE_COLORS = ['#2563eb', '#16a34a', '#ea580c', '#7c3aed', '#0891b2', '#db
 function MatchingPlayer({ a, value, onChange, revealed, locked }: {
   a: Aktivitas; value: Record<number, string>; onChange: (v: Record<number, string>) => void; revealed: boolean; locked: boolean
 }) {
+  const { t: tr } = useI18n()
   const pairs = a.match_pairs || []
   const opsiKanan = useMemo(() => shuffle(pairs.map(p => p.kanan)), [a.id])
   const containerRef = useRef<HTMLDivElement>(null)
@@ -513,7 +517,7 @@ function MatchingPlayer({ a, value, onChange, revealed, locked }: {
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', compute) }
   }, [value, a.id, revealed])
 
-  if (pairs.length === 0) return <p className="text-sm text-gray-400 italic">Belum ada pasangan.</p>
+  if (pairs.length === 0) return <p className="text-sm text-gray-400 italic">{tr('Belum ada pasangan.')}</p>
 
   const kananTerpakai = new Set(Object.values(value || {}))
 
@@ -545,8 +549,8 @@ function MatchingPlayer({ a, value, onChange, revealed, locked }: {
     <div className="flex flex-col gap-2">
       {!locked && (
         <p className="text-[11px] text-gray-400 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
-          <b className="text-gray-500">Cara:</b> klik pernyataan di kiri, lalu klik jawaban di kanan untuk menarik garis.
-          Klik jawaban yang sudah terhubung untuk menghapus garisnya.
+          <b className="text-gray-500">{tr('Cara:')}</b> {tr('klik pernyataan di kiri, lalu klik jawaban di kanan untuk menarik garis.')}
+          {tr('Klik jawaban yang sudah terhubung untuk menghapus garisnya.')}
         </p>
       )}
       <div ref={containerRef} className="relative">
@@ -647,6 +651,7 @@ function scoreMatching(a: Aktivitas, value: Record<number, string> = {}) {
 function KategorisasiPlayer({ a, value, onChange, revealed, locked }: {
   a: Aktivitas; value: Record<number, string>; onChange: (v: Record<number, string>) => void; revealed: boolean; locked: boolean
 }) {
+  const { t: tr } = useI18n()
   const kategori = a.kat_kategori || []
   const items = a.kat_items || []
   const urutan = useMemo(() => shuffle(items.map((_, i) => i)), [a.id])
@@ -688,7 +693,7 @@ function KategorisasiPlayer({ a, value, onChange, revealed, locked }: {
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', compute); clearInterval(t) }
   }, [value, a.id, revealed, selKat])
 
-  if (items.length === 0) return <p className="text-sm text-gray-400 italic">Belum ada item.</p>
+  if (items.length === 0) return <p className="text-sm text-gray-400 italic">{tr('Belum ada item.')}</p>
 
   const jmlPerKat = (kat: string) => Object.values(value || {}).filter(v => v === kat).length
 
@@ -709,8 +714,8 @@ function KategorisasiPlayer({ a, value, onChange, revealed, locked }: {
     <div className="flex flex-col gap-2">
       {!locked && (
         <p className="text-[11px] text-gray-400 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
-          <b className="text-gray-500">Cara:</b> klik satu kategori di kiri, lalu klik semua tindakan di kanan yang termasuk kategori itu — garis akan tersambung.
-          Klik tindakan yang sudah tersambung (tanpa memilih kategori) untuk melepasnya.
+          <b className="text-gray-500">{tr('Cara:')}</b> {tr('klik satu kategori di kiri, lalu klik semua tindakan di kanan yang termasuk kategori itu — garis akan tersambung.')}
+          {tr('Klik tindakan yang sudah tersambung (tanpa memilih kategori) untuk melepasnya.')}
         </p>
       )}
       <div ref={containerRef} className="relative">
@@ -841,6 +846,7 @@ const NOMOR_WARNA: Record<number, string> = {
 function PaintCanvas({ a, value, onChange, locked }: {
   a: Aktivitas; value: string; onChange: (v: string) => void; locked: boolean
 }) {
+  const { t: tr } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
   const [color, setColor] = useState('#dc2626')
@@ -1009,26 +1015,26 @@ function PaintCanvas({ a, value, onChange, locked }: {
             {TOOLS.map(t => (
               <button key={t.value} type="button" onClick={() => { setTool(t.value); if (t.value !== 'teks') setTeksInput(null) }}
                 className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border transition-all ${tool === t.value ? 'bg-blue-950 border-blue-950 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'}`}>
-                <span className="text-[13px] leading-none">{t.icon}</span> {t.label}
+                <span className="text-[13px] leading-none">{t.icon}</span> {tr(t.label)}
               </button>
             ))}
             <div className="ml-auto flex items-center gap-1.5">
-              <button type="button" onClick={undo} className="text-[11px] text-gray-600 border border-gray-200 hover:bg-gray-100 rounded-lg px-2.5 py-1.5 transition-all">↶ Undo</button>
-              <button type="button" onClick={clear} className="text-[11px] text-red-500 border border-red-200 hover:bg-red-50 rounded-lg px-2.5 py-1.5 transition-all">Bersihkan</button>
+              <button type="button" onClick={undo} className="text-[11px] text-gray-600 border border-gray-200 hover:bg-gray-100 rounded-lg px-2.5 py-1.5 transition-all">↶ {tr('Undo')}</button>
+              <button type="button" onClick={clear} className="text-[11px] text-red-500 border border-red-200 hover:bg-red-50 rounded-lg px-2.5 py-1.5 transition-all">{tr('Bersihkan')}</button>
             </div>
           </div>
 
           {/* Pemilih nomor 1–9 (warna tetap tiap angka) */}
           {tool === 'nomor' && (
             <div className="flex items-center gap-1.5 flex-wrap bg-white rounded-lg border border-gray-200 px-2 py-1.5">
-              <span className="text-[10px] text-gray-500 mr-0.5">Pilih angka:</span>
+              <span className="text-[10px] text-gray-500 mr-0.5">{tr('Pilih angka:')}</span>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => (
                 <button key={n} type="button" onClick={() => setNomorTerpilih(n)}
                   className={`w-7 h-7 rounded-full text-[12px] font-bold text-white flex items-center justify-center border-2 transition-all
                     ${nomorTerpilih === n ? 'border-white ring-2 ring-blue-400' : 'border-white/70 opacity-80 hover:opacity-100'}`}
                   style={{ background: NOMOR_WARNA[n] }}>{n}</button>
               ))}
-              <span className="text-[10px] text-gray-400 ml-1">lalu klik di kanvas</span>
+              <span className="text-[10px] text-gray-400 ml-1">{tr('lalu klik di kanvas')}</span>
             </div>
           )}
 
@@ -1042,7 +1048,7 @@ function PaintCanvas({ a, value, onChange, locked }: {
               ))}
             </div>
             <div className="flex items-center gap-1.5 ml-1">
-              <span className="text-[10px] text-gray-400">Tebal</span>
+              <span className="text-[10px] text-gray-400">{tr('Tebal')}</span>
               <input type="range" min={1} max={16} value={size} onChange={e => setSize(Number(e.target.value))} className="w-20 accent-blue-700" />
               <span className="text-[10px] text-gray-500 w-4">{size}</span>
             </div>
@@ -1064,9 +1070,9 @@ function PaintCanvas({ a, value, onChange, locked }: {
               <input autoFocus value={teksInput.nilai}
                 onChange={e => setTeksInput({ ...teksInput, nilai: e.target.value })}
                 onKeyDown={e => { if (e.key === 'Enter') commitTeks(); if (e.key === 'Escape') setTeksInput(null) }}
-                placeholder="Ketik teks..."
+                placeholder={tr('Ketik teks...')}
                 className="text-sm px-2 py-1 outline-none w-32 border-0" />
-              <button type="button" onClick={commitTeks} className="text-[11px] font-semibold bg-blue-950 text-white px-2 py-1 rounded-md">Tambah</button>
+              <button type="button" onClick={commitTeks} className="text-[11px] font-semibold bg-blue-950 text-white px-2 py-1 rounded-md">{tr('Tambah')}</button>
               <button type="button" onClick={() => setTeksInput(null)} className="text-gray-400 hover:text-gray-600 text-xs px-1">✕</button>
             </div>
           )
@@ -1074,14 +1080,14 @@ function PaintCanvas({ a, value, onChange, locked }: {
       </div>
       {!locked && (
         <p className="text-[10px] text-gray-400">
-          {tool === 'pena' && 'Gambar bebas di kanvas.'}
-          {tool === 'garis' && 'Tekan–tarik–lepas untuk membuat garis.'}
-          {tool === 'kotak' && 'Tekan–tarik–lepas untuk membuat kotak.'}
-          {tool === 'lingkaran' && 'Tekan–tarik–lepas untuk membuat bulatan.'}
-          {tool === 'nomor' && 'Pilih angka (1–9, tiap angka beda warna) lalu klik di kanvas. Bisa dipakai berulang.'}
-          {tool === 'penghapus' && 'Usap di kanvas untuk menghapus coretan.'}
-          {tool === 'teks' && 'Klik posisi di kanvas, lalu ketik teksnya.'}
-          {' '}Hasil otomatis tersimpan & ikut tercetak di PDF.
+          {tool === 'pena' && tr('Gambar bebas di kanvas.')}
+          {tool === 'garis' && tr('Tekan–tarik–lepas untuk membuat garis.')}
+          {tool === 'kotak' && tr('Tekan–tarik–lepas untuk membuat kotak.')}
+          {tool === 'lingkaran' && tr('Tekan–tarik–lepas untuk membuat bulatan.')}
+          {tool === 'nomor' && tr('Pilih angka (1–9, tiap angka beda warna) lalu klik di kanvas. Bisa dipakai berulang.')}
+          {tool === 'penghapus' && tr('Usap di kanvas untuk menghapus coretan.')}
+          {tool === 'teks' && tr('Klik posisi di kanvas, lalu ketik teksnya.')}
+          {' '}{tr('Hasil otomatis tersimpan & ikut tercetak di PDF.')}
         </p>
       )}
     </div>
@@ -1100,6 +1106,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
   locked: boolean
   revealed: boolean
 }) {
+  const { t: tr } = useI18n()
   const komponen = a.komponen || []
   const chartRefs = useRef<Record<string, any>>({})
 
@@ -1172,7 +1179,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
         <div key={k.kid} className="border border-gray-100 rounded-xl p-4 bg-gray-50/50">
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-3 flex items-center gap-1.5">
             <span className="w-5 h-5 rounded-md bg-blue-100 text-blue-700 text-[10px] flex items-center justify-center font-bold">{ki + 1}</span>
-            {labelKomp(k.tipe)}
+            {tr(labelKomp(k.tipe))}
           </p>
 
           {/* ESAI */}
@@ -1181,7 +1188,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
               {k.soal && <p className="text-sm font-semibold text-gray-800 mb-2 leading-relaxed whitespace-pre-line">{k.soal}</p>}
               <textarea disabled={locked} rows={5}
                 className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 transition-all resize-none bg-white disabled:opacity-70 disabled:cursor-not-allowed"
-                placeholder="Tulis jawabanmu di sini..." value={jawaban[key(k.kid)] || ''}
+                placeholder={tr('Tulis jawabanmu di sini...')} value={jawaban[key(k.kid)] || ''}
                 onChange={e => setJawaban(prev => ({ ...prev, [key(k.kid)]: e.target.value }))} />
             </div>
           )}
@@ -1202,8 +1209,8 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
                       </div>
                       <input type="radio" name={`pg-${key(k.kid)}`} checked={dipilih} disabled={locked} onChange={() => setJawaban(prev => ({ ...prev, [key(k.kid)]: pi }))} className="hidden" />
                       <span className="text-sm text-gray-700">{p}</span>
-                      {revealed && benar && <span className="ml-auto text-[10px] text-green-600 font-bold">✓ Benar</span>}
-                      {revealed && dipilih && !benar && <span className="ml-auto text-[10px] text-red-500 font-bold">✗ Pilihanmu</span>}
+                      {revealed && benar && <span className="ml-auto text-[10px] text-green-600 font-bold">✓ {tr('Benar')}</span>}
+                      {revealed && dipilih && !benar && <span className="ml-auto text-[10px] text-red-500 font-bold">✗ {tr('Pilihanmu')}</span>}
                     </label>
                   )
                 })}
@@ -1239,7 +1246,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
                         })}
                         {!locked && (
                           <td className="border border-gray-300 text-center">
-                            <button type="button" title={ri < jmlLabel ? 'Baris tetap, tidak bisa dihapus' : 'Hapus baris'} disabled={ri < jmlLabel || getTabel(k).length <= 1} onClick={() => hapusBarisKompTabel(k, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-25 disabled:cursor-not-allowed text-xs transition-all">✕</button>
+                            <button type="button" title={tr(ri < jmlLabel ? 'Baris tetap, tidak bisa dihapus' : 'Hapus baris')} disabled={ri < jmlLabel || getTabel(k).length <= 1} onClick={() => hapusBarisKompTabel(k, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-25 disabled:cursor-not-allowed text-xs transition-all">✕</button>
                           </td>
                         )}
                       </tr>
@@ -1248,7 +1255,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
                 </table>
               </div>
               {!locked && (
-                <button type="button" onClick={() => tambahBarisKompTabel(k)} className="mt-2 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ Tambah Baris</button>
+                <button type="button" onClick={() => tambahBarisKompTabel(k)} className="mt-2 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ {tr('Tambah Baris')}</button>
               )}
             </div>
           )}
@@ -1270,7 +1277,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
                       {row.map((cell, ci) => <td key={ci} className="border border-gray-300 px-1 py-0.5 min-w-[120px]"><input disabled={locked} className="w-full px-2 py-2 text-sm text-gray-700 bg-transparent outline-none focus:bg-amber-50 rounded transition-all disabled:cursor-not-allowed" placeholder="—" value={cell} onChange={e => setDiagram(k, ri, ci, e.target.value)} /></td>)}
                       {!locked && (
                         <td className="border border-gray-300 text-center">
-                          <button type="button" title="Hapus baris" disabled={getDiagram(k).length <= 1} onClick={() => hapusBarisKompDiagram(k, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-25 disabled:cursor-not-allowed text-xs transition-all">✕</button>
+                          <button type="button" title={tr('Hapus baris')} disabled={getDiagram(k).length <= 1} onClick={() => hapusBarisKompDiagram(k, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-25 disabled:cursor-not-allowed text-xs transition-all">✕</button>
                         </td>
                       )}
                     </tr>
@@ -1278,9 +1285,9 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
                 </table>
               </div>
               {!locked && (
-                <button type="button" onClick={() => tambahBarisKompDiagram(k)} className="mb-3 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ Tambah Baris</button>
+                <button type="button" onClick={() => tambahBarisKompDiagram(k)} className="mb-3 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ {tr('Tambah Baris')}</button>
               )}
-              {!locked && <button onClick={() => buatGrafik(k)} className="no-print text-xs bg-blue-950 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-900 transition-all">Buat Grafik</button>}
+              {!locked && <button onClick={() => buatGrafik(k)} className="no-print text-xs bg-blue-950 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-900 transition-all">{tr('Buat Grafik')}</button>}
               <div className="mt-3 rounded-xl overflow-hidden" style={{ maxHeight: '220px' }}><canvas id={`chart-${key(k.kid)}`} /></div>
             </div>
           )}
@@ -1303,7 +1310,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
                   <p className="text-sm font-semibold text-gray-800 mb-2">{k.peta_pertanyaan}</p>
                   <textarea disabled={locked} rows={4}
                     className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 transition-all resize-none bg-white disabled:opacity-70 disabled:cursor-not-allowed"
-                    placeholder="Tulis analisismu..." value={jawaban[key(k.kid)] || ''}
+                    placeholder={tr('Tulis analisismu...')} value={jawaban[key(k.kid)] || ''}
                     onChange={e => setJawaban(prev => ({ ...prev, [key(k.kid)]: e.target.value }))} />
                 </div>
               )}
@@ -1319,6 +1326,7 @@ function MultiRenderer({ a, jawaban, setJawaban, locked, revealed }: {
 // HALAMAN SISWA
 // ============================================================
 export default function LkpdDetailPage() {
+  const { t: tr } = useI18n()
   const params = useParams()
   const [lkpd, setLkpd] = useState<Lkpd | null>(null)
   const [loading, setLoading] = useState(true)
@@ -1644,7 +1652,7 @@ export default function LkpdDetailPage() {
           }
           gridHtml += '</div>'
           const clues = (dir: string) => (a.tts_kata || []).filter(k => k.arah === dir).sort((x, y) => x.nomor - y.nomor).map(k => `<div style="font-size:10px;color:#374151;margin-bottom:2px"><b>${k.nomor}.</b> ${k.pertanyaan}</div>`).join('')
-          jawabanHtml = `<div style="margin-top:8px;display:flex;gap:16px;flex-wrap:wrap"><div>${gridHtml}</div><div style="flex:1;min-width:200px"><div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:3px">Mendatar</div>${clues('mendatar')}<div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;margin:6px 0 3px">Menurun</div>${clues('menurun')}</div></div>`
+          jawabanHtml = `<div style="margin-top:8px;display:flex;gap:16px;flex-wrap:wrap"><div>${gridHtml}</div><div style="flex:1;min-width:200px"><div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:3px">{tr('Mendatar')}</div>${clues('mendatar')}<div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;margin:6px 0 3px">{tr('Menurun')}</div>${clues('menurun')}</div></div>`
         } else if (a.tipe === 'matching') {
           const val: Record<number, string> = jawabanVal || {}
           jawabanHtml = `<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:8px"><thead><tr style="background:#1e3a8a"><th style="padding:6px 10px;color:white;text-align:left;border:1px solid #1e3a8a">Pernyataan</th><th style="padding:6px 10px;color:white;text-align:left;border:1px solid #1e3a8a">Jawaban Siswa</th></tr></thead><tbody>${(a.match_pairs || []).map((p, i) => { const pilih = val[i] || '—'; const ok = pilih === p.kanan; return `<tr style="background:${ok ? '#f0fdf4' : pilih !== '—' ? '#fef2f2' : 'white'}"><td style="padding:6px 10px;border:1px solid #e2e8f0;color:#374151">${p.kiri}</td><td style="padding:6px 10px;border:1px solid #e2e8f0;color:${ok ? '#15803d' : '#dc2626'};font-weight:600">${pilih} ${pilih !== '—' ? (ok ? '✓' : '✗') : ''}</td></tr>` }).join('')}</tbody></table>`
@@ -1725,7 +1733,7 @@ export default function LkpdDetailPage() {
   const progress = lkpd ? Math.round((lkpd.pertanyaan.filter(isAnswered).length / (lkpd.pertanyaan?.length || 1)) * 100) : 0
 
   if (loading) return (<div className="min-h-screen flex items-center justify-center"><div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>)
-  if (!lkpd) return (<div className="min-h-screen flex items-center justify-center"><p className="text-gray-400">E-LKPD tidak ditemukan</p></div>)
+  if (!lkpd) return (<div className="min-h-screen flex items-center justify-center"><p className="text-gray-400">{tr('E-LKPD tidak ditemukan')}</p></div>)
 
   // ── Halaman Identitas ──
   if (!identitasSelesai) return (
@@ -1743,19 +1751,19 @@ export default function LkpdDetailPage() {
           {(lkpd.prinsip_pembelajaran || []).length > 0 && (
             <div className="mt-3 flex gap-1.5 flex-wrap">{(lkpd.prinsip_pembelajaran || []).map(p => <span key={p} className="text-[10px] bg-white/10 text-blue-100 px-2 py-0.5 rounded-full">{p}</span>)}</div>
           )}
-          <div className="mt-3 flex items-center gap-2 text-xs text-blue-200/60"><span>{lkpd.pertanyaan?.length || 0} aktivitas</span><span>·</span><span>Pembelajaran Mendalam</span></div>
+          <div className="mt-3 flex items-center gap-2 text-xs text-blue-200/60"><span>{tr('{n} aktivitas', { n: lkpd.pertanyaan?.length || 0 })}</span><span>·</span><span>{tr('Pembelajaran Mendalam')}</span></div>
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h2 className="font-bold text-gray-800 text-sm mb-1">Isi Identitas Dulu</h2><p className="text-[11px] text-gray-400 mb-4">Bisa perorangan atau kelompok — tambahkan anggota bila mengerjakan berkelompok.</p>
+          <h2 className="font-bold text-gray-800 text-sm mb-1">{tr('Isi Identitas Dulu')}</h2><p className="text-[11px] text-gray-400 mb-4">{tr('Bisa perorangan atau kelompok — tambahkan anggota bila mengerjakan berkelompok.')}</p>
           <div className="flex flex-col gap-3">
-            <div><label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Nama {(identitas.anggota.length > 0) ? '(Ketua Kelompok)' : 'Lengkap'}</label><input className={inp} placeholder="Nama lengkap" value={identitas.nama} onChange={e => setIdentitas({ ...identitas, nama: e.target.value })} /></div>
+            <div><label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">{tr((identitas.anggota.length > 0) ? 'Nama (Ketua Kelompok)' : 'Nama Lengkap')}</label><input className={inp} placeholder={tr('Nama lengkap')} value={identitas.nama} onChange={e => setIdentitas({ ...identitas, nama: e.target.value })} /></div>
 
             {/* Anggota tambahan */}
             {identitas.anggota.map((ang, ai) => (
               <div key={ai}>
-                <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Anggota {ai + 2}</label>
+                <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">{tr('Anggota {n}', { n: ai + 2 })}</label>
                 <div className="flex gap-2">
-                  <input className={inp} placeholder={`Nama anggota ${ai + 2}`} value={ang}
+                  <input className={inp} placeholder={tr('Nama anggota {n}', { n: ai + 2 })} value={ang}
                     onChange={e => { const na = [...identitas.anggota]; na[ai] = e.target.value; setIdentitas({ ...identitas, anggota: na }) }} />
                   <button type="button" onClick={() => setIdentitas({ ...identitas, anggota: identitas.anggota.filter((_, i) => i !== ai) })}
                     className="text-red-400 hover:text-red-600 border border-red-100 hover:border-red-300 rounded-xl px-3 text-sm transition-all flex-shrink-0">✕</button>
@@ -1764,12 +1772,12 @@ export default function LkpdDetailPage() {
             ))}
             <button type="button" onClick={() => setIdentitas({ ...identitas, anggota: [...identitas.anggota, ''] })}
               className="text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-xl py-2 hover:bg-blue-50 transition-all">
-              + Tambah Anggota Kelompok
+              + {tr('Tambah Anggota Kelompok')}
             </button>
 
-            <div><label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Nama Sekolah</label><input className={inp} placeholder="SMA/MA/SMK..." value={identitas.sekolah} onChange={e => setIdentitas({ ...identitas, sekolah: e.target.value })} /></div>
-            <div><label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Kelas</label><input className={inp} placeholder="cth: XI IPS 2" value={identitas.kelas} onChange={e => setIdentitas({ ...identitas, kelas: e.target.value })} /></div>
-            <button onClick={() => { if (!identitas.nama || !identitas.sekolah || !identitas.kelas) { alert('Lengkapi nama, sekolah, dan kelas!'); return } if (identitas.anggota.some(x => !x.trim())) { alert('Lengkapi nama semua anggota, atau hapus yang kosong!'); return } setIdentitasSelesai(true) }} className="mt-2 w-full bg-blue-950 hover:bg-blue-900 text-white py-3 rounded-xl font-semibold text-sm transition-all">Mulai Mengerjakan →</button>
+            <div><label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">{tr('Nama Sekolah')}</label><input className={inp} placeholder="SMA/MA/SMK..." value={identitas.sekolah} onChange={e => setIdentitas({ ...identitas, sekolah: e.target.value })} /></div>
+            <div><label className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">{tr('Kelas')}</label><input className={inp} placeholder={tr('cth: XI IPS 2')} value={identitas.kelas} onChange={e => setIdentitas({ ...identitas, kelas: e.target.value })} /></div>
+            <button onClick={() => { if (!identitas.nama || !identitas.sekolah || !identitas.kelas) { alert(tr('Lengkapi nama, sekolah, dan kelas!')); return } if (identitas.anggota.some(x => !x.trim())) { alert(tr('Lengkapi nama semua anggota, atau hapus yang kosong!')); return } setIdentitasSelesai(true) }} className="mt-2 w-full bg-blue-950 hover:bg-blue-900 text-white py-3 rounded-xl font-semibold text-sm transition-all">{tr('Mulai Mengerjakan')} →</button>
           </div>
         </div>
       </div>
@@ -1814,7 +1822,7 @@ export default function LkpdDetailPage() {
               {faseTersedia.map(f => {
                 const idxAktif = faseTersedia.indexOf(faseView as any)
                 const boleh = !!faseSelesai[f] || faseTersedia.indexOf(f) <= idxAktif
-                return <option key={f} value={f} disabled={!boleh}>Fase {f}{faseSelesai[f] ? ' ✓' : ''}</option>
+                return <option key={f} value={f} disabled={!boleh}>{tr('Fase {x}', { x: tr(f) })}{faseSelesai[f] ? ' ✓' : ''}</option>
               })}
             </select>
           )}
@@ -1830,7 +1838,7 @@ export default function LkpdDetailPage() {
               <button onClick={() => setPetaTampil(v => !v)}
                 className={`hidden lg:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-medium transition-all border ${petaTampil ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-gray-200 text-gray-500 hover:border-blue-300'}`}>
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" /></svg>
-                {petaTampil ? 'Sembunyikan Peta' : 'Tampilkan Peta'}
+                {tr(petaTampil ? 'Sembunyikan Peta' : 'Tampilkan Peta')}
               </button>
             )}
 
@@ -1839,13 +1847,13 @@ export default function LkpdDetailPage() {
               <button onClick={() => { setPetaMobileBuka(true); setPetaPernahDibuka(true) }}
                 className="lg:hidden flex items-center gap-1.5 text-xs bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1.5 rounded-lg font-medium">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" /></svg>
-                Peta
+                {tr('Peta')}
               </button>
             )}
 
             <button onClick={generatePDF} disabled={generating} className="flex items-center gap-1.5 text-xs bg-blue-950 text-white px-3 py-1.5 rounded-lg hover:bg-blue-900 transition-all font-medium">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.056 48.056 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z" /></svg>
-              <span className="hidden sm:inline">{generating ? 'Generating PDF...' : 'Cetak PDF'}</span>
+              <span className="hidden sm:inline">{tr(generating ? 'Membuat PDF...' : 'Cetak PDF')}</span>
             </button>
           </div>
         </div>
@@ -1881,7 +1889,7 @@ export default function LkpdDetailPage() {
                             ? <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
                             : <span>{s.icon}</span>}
                         </div>
-                        <span className={`text-[11px] font-semibold transition-colors ${aktif ? 'text-gray-800' : selesai ? 'text-gray-600' : 'text-gray-400'}`}>{s.label}</span>
+                        <span className={`text-[11px] font-semibold transition-colors ${aktif ? 'text-gray-800' : selesai ? 'text-gray-600' : 'text-gray-400'}`}>{tr(s.label)}</span>
                       </button>
                       {i < faseTersedia.length - 1 && (
                         <div className="flex-1 h-0.5 mx-2 mb-5 rounded-full overflow-hidden bg-gray-200">
@@ -1909,7 +1917,7 @@ export default function LkpdDetailPage() {
                 <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-20 -mt-20" />
                 <div className="absolute bottom-0 left-0 w-40 h-40 bg-blue-300/10 rounded-full -ml-10 -mb-10" />
                 <div className="relative">
-                  <span className="text-[11px] font-semibold text-blue-300 uppercase tracking-[0.2em]">Lembar Kerja Peserta Didik</span>
+                  <span className="text-[11px] font-semibold text-blue-300 uppercase tracking-[0.2em]">{tr('Lembar Kerja Peserta Didik')}</span>
                   <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight mt-2 mb-3">{lkpd.judul}</h1>
                   <p className="text-blue-200/80 text-sm">{lkpd.kabupaten?.nama} · {lkpd.jenis_bencana?.nama}</p>
                   {(lkpd.prinsip_pembelajaran || []).length > 0 && (
@@ -1935,9 +1943,9 @@ export default function LkpdDetailPage() {
                   return (
                     <div key={f} className={`rounded-2xl border p-4 ${m.accent}`}>
                       <div className="text-2xl mb-2">{m.icon}</div>
-                      <p className="text-sm font-bold text-gray-800">Fase {f}</p>
-                      <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">{m.desc}</p>
-                      <p className="text-[10px] font-semibold text-gray-400 mt-2">{jml} aktivitas</p>
+                      <p className="text-sm font-bold text-gray-800">{tr('Fase {x}', { x: tr(f) })}</p>
+                      <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">{tr(m.desc)}</p>
+                      <p className="text-[10px] font-semibold text-gray-400 mt-2">{tr('{n} aktivitas', { n: jml })}</p>
                     </div>
                   )
                 })}
@@ -1946,13 +1954,13 @@ export default function LkpdDetailPage() {
               {/* Identitas + mulai */}
               <div className="bg-white border border-gray-200 rounded-2xl p-5 mt-5 flex items-center justify-between gap-4 flex-wrap">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Dikerjakan oleh</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">{tr('Dikerjakan oleh')}</p>
                   <p className="text-sm font-semibold text-gray-800">{[identitas.nama, ...(identitas.anggota || [])].filter(Boolean).join(', ')}</p>
                   <p className="text-[11px] text-gray-500">{identitas.kelas} · {identitas.sekolah}</p>
                 </div>
                 <button onClick={() => pindahFase(faseTersedia[0])}
                   className="bg-blue-950 hover:bg-blue-900 text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 shadow-lg shadow-blue-950/20">
-                  Mulai Fase {faseTersedia[0]}
+                  {tr('Mulai Fase {x}', { x: tr(faseTersedia[0]) })}
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                 </button>
               </div>
@@ -1981,8 +1989,8 @@ export default function LkpdDetailPage() {
             return (
               <div key={fase}>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold ${fs.badge}`}><span>{fs.icon}</span> Fase {fase}</div>
-                  {locked && <span className="text-[10px] text-gray-400 flex items-center gap-1">🔒 Terkunci</span>}
+                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold ${fs.badge}`}><span>{fs.icon}</span> {tr('Fase {x}', { x: tr(fase) })}</div>
+                  {locked && <span className="text-[10px] text-gray-400 flex items-center gap-1">🔒 {tr('Terkunci')}</span>}
                   <div className="flex-1 h-px bg-gray-200" />
                 </div>
 
@@ -1992,8 +2000,8 @@ export default function LkpdDetailPage() {
                     <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-3.5 flex items-center gap-2.5">
                       <span className="text-lg">📚</span>
                       <div>
-                        <p className="text-[11px] font-bold text-white uppercase tracking-wide">Bahan Bacaan</p>
-                        <p className="text-[10px] text-blue-100">Baca dengan teliti — semua jawaban aktivitas ada di sini</p>
+                        <p className="text-[11px] font-bold text-white uppercase tracking-wide">{tr('Bahan Bacaan')}</p>
+                        <p className="text-[10px] text-blue-100">{tr('Baca dengan teliti — semua jawaban aktivitas ada di sini')}</p>
                       </div>
                     </div>
                     {lkpd.bahan_bacaan && <BahanBacaan text={lkpd.bahan_bacaan} />}
@@ -2001,8 +2009,8 @@ export default function LkpdDetailPage() {
                       <div className={`px-6 pb-5 flex flex-col gap-3 ${lkpd.bahan_bacaan ? 'pt-0' : 'pt-5'}`}>
                         {lkpd.bahan_gambar!.map((g, gi) => (
                           <figure key={gi} className="flex flex-col gap-1">
-                            <img src={g} alt={`Gambar bahan bacaan ${gi + 1}`} className="w-full rounded-xl border border-gray-200" />
-                            <figcaption className="text-[10px] text-gray-400 text-center">Gambar {gi + 1}</figcaption>
+                            <img src={g} alt={tr('Gambar bahan bacaan {n}', { n: gi + 1 })} className="w-full rounded-xl border border-gray-200" />
+                            <figcaption className="text-[10px] text-gray-400 text-center">{tr('Gambar {n}', { n: gi + 1 })}</figcaption>
                           </figure>
                         ))}
                       </div>
@@ -2032,13 +2040,13 @@ export default function LkpdDetailPage() {
 
                       <div className="px-6 py-5">
                         <div className="mb-5">
-                          <BlokInstruksi teks={a.instruksi} variant="biru" judul="Instruksi" />
+                          <BlokInstruksi teks={a.instruksi} variant="biru" judul={tr('Instruksi')} />
                         </div>
 
                         {(a.literasi_bencana || a.literasi_spasial) && (
                           <div className="grid sm:grid-cols-2 gap-2 mb-5">
-                            {a.literasi_bencana && <div className="bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"><p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">Literasi Bencana</p><p className="text-[12px] text-gray-600 leading-snug">{a.literasi_bencana}</p></div>}
-                            {a.literasi_spasial && <div className="bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"><p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">Literasi Spasial</p><p className="text-[12px] text-gray-600 leading-snug">{a.literasi_spasial}</p></div>}
+                            {a.literasi_bencana && <div className="bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"><p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">{tr('Literasi Bencana')}</p><p className="text-[12px] text-gray-600 leading-snug">{a.literasi_bencana}</p></div>}
+                            {a.literasi_spasial && <div className="bg-gray-50 border border-gray-100 rounded-xl px-3 py-2"><p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-0.5">{tr('Literasi Spasial')}</p><p className="text-[12px] text-gray-600 leading-snug">{a.literasi_spasial}</p></div>}
                           </div>
                         )}
 
@@ -2048,7 +2056,7 @@ export default function LkpdDetailPage() {
                               <MapComponent mapId={`map-lkpd-${a.id}`} height="380px" compact />
                               <button onClick={() => setFullscreenMapId(a.id)} className="absolute top-2 right-2 z-[1000] flex items-center gap-1.5 bg-white border border-gray-200 shadow-md px-3 py-1.5 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-all">
                                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
-                                Peta Penuh
+                                {tr('Peta Penuh')}
                               </button>
                             </div>
                           </div>
@@ -2059,7 +2067,7 @@ export default function LkpdDetailPage() {
                         {/* ESAI */}
                         {a.tipe === 'esai' && (
                           <textarea disabled={locked} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/30 focus:border-blue-400 transition-all resize-none bg-gray-50 focus:bg-white disabled:opacity-70 disabled:cursor-not-allowed"
-                            rows={6} placeholder="Tulis jawabanmu di sini..." value={jawaban[a.id] || ''} onChange={e => setJawaban({ ...jawaban, [a.id]: e.target.value })} />
+                            rows={6} placeholder={tr('Tulis jawabanmu di sini...')} value={jawaban[a.id] || ''} onChange={e => setJawaban({ ...jawaban, [a.id]: e.target.value })} />
                         )}
 
                         {/* PILIHAN GANDA — hasil hanya tampil setelah fase dikunci */}
@@ -2076,8 +2084,8 @@ export default function LkpdDetailPage() {
                                   </div>
                                   <input type="radio" name={`pg-${a.id}`} value={pi} checked={dipilih} disabled={locked} onChange={() => setJawaban({ ...jawaban, [a.id]: pi })} className="hidden" />
                                   <span className="text-sm text-gray-700">{p}</span>
-                                  {revealed && benar && <span className="ml-auto text-[10px] text-green-600 font-bold">✓ Benar</span>}
-                                  {revealed && dipilih && !benar && <span className="ml-auto text-[10px] text-red-500 font-bold">✗ Pilihanmu</span>}
+                                  {revealed && benar && <span className="ml-auto text-[10px] text-green-600 font-bold">✓ {tr('Benar')}</span>}
+                                  {revealed && dipilih && !benar && <span className="ml-auto text-[10px] text-red-500 font-bold">✗ {tr('Pilihanmu')}</span>}
                                 </label>
                               )
                             })}
@@ -2100,7 +2108,7 @@ export default function LkpdDetailPage() {
                                     {row.map((cell, ci) => <td key={ci} className="border border-gray-300 px-1 py-0.5 min-w-[120px]"><input disabled={locked} className="w-full px-2 py-2 text-sm text-gray-700 bg-transparent outline-none focus:bg-amber-50 rounded transition-all disabled:cursor-not-allowed" placeholder="—" value={cell} onChange={e => updateTabel(a.id, ri, ci, e.target.value)} /></td>)}
                                     {!locked && (
                                       <td className="border border-gray-300 text-center">
-                                        <button type="button" title="Hapus baris" disabled={(tabelData[a.id] || []).length <= 1} onClick={() => hapusBarisTabel(a.id, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed text-xs transition-all">✕</button>
+                                        <button type="button" title={tr('Hapus baris')} disabled={(tabelData[a.id] || []).length <= 1} onClick={() => hapusBarisTabel(a.id, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed text-xs transition-all">✕</button>
                                       </td>
                                     )}
                                   </tr>
@@ -2108,7 +2116,7 @@ export default function LkpdDetailPage() {
                               </table>
                             </div>
                             {!locked && (
-                              <button type="button" onClick={() => tambahBarisTabel(a)} className="mt-2 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ Tambah Baris</button>
+                              <button type="button" onClick={() => tambahBarisTabel(a)} className="mt-2 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ {tr('Tambah Baris')}</button>
                             )}
                           </div>
                         )}
@@ -2129,7 +2137,7 @@ export default function LkpdDetailPage() {
                                     {row.map((cell, ci) => <td key={ci} className="border border-gray-300 px-1 py-0.5 min-w-[120px]"><input disabled={locked} className="w-full px-2 py-2 text-sm text-gray-700 bg-transparent outline-none focus:bg-amber-50 rounded transition-all disabled:cursor-not-allowed" placeholder="—" value={cell} onChange={e => updateDiagram(a.id, ri, ci, e.target.value)} /></td>)}
                                     {!locked && (
                                       <td className="border border-gray-300 text-center">
-                                        <button type="button" title="Hapus baris" disabled={(diagramData[a.id] || []).length <= 1} onClick={() => hapusBarisDiagram(a.id, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed text-xs transition-all">✕</button>
+                                        <button type="button" title={tr('Hapus baris')} disabled={(diagramData[a.id] || []).length <= 1} onClick={() => hapusBarisDiagram(a.id, ri)} className="w-7 h-7 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed text-xs transition-all">✕</button>
                                       </td>
                                     )}
                                   </tr>
@@ -2137,9 +2145,9 @@ export default function LkpdDetailPage() {
                               </table>
                             </div>
                             {!locked && (
-                              <button type="button" onClick={() => tambahBarisDiagram(a)} className="mb-3 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ Tambah Baris</button>
+                              <button type="button" onClick={() => tambahBarisDiagram(a)} className="mb-3 w-full text-xs text-blue-600 hover:text-blue-800 font-medium border border-dashed border-blue-200 rounded-lg py-2 hover:bg-blue-50 transition-all">+ {tr('Tambah Baris')}</button>
                             )}
-                            {!locked && <button onClick={() => buatGrafik(a)} className="no-print text-xs bg-blue-950 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-900 transition-all">Buat Grafik</button>}
+                            {!locked && <button onClick={() => buatGrafik(a)} className="no-print text-xs bg-blue-950 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-900 transition-all">{tr('Buat Grafik')}</button>}
                             <div className="mt-3 rounded-xl overflow-hidden" style={{ maxHeight: '200px' }}><canvas id={`chart-${a.id}`} /></div>
                           </div>
                         )}
@@ -2168,13 +2176,13 @@ export default function LkpdDetailPage() {
                           const s = getScore(a)!
                           return (
                             <div className={`mt-4 text-sm font-bold px-3 py-2 rounded-lg inline-block ${s.benar === s.total ? 'bg-green-50 text-green-700' : s.benar > 0 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600'}`}>
-                              Skor: {s.benar} / {s.total} benar{s.total > 0 ? ` (${Math.round((s.benar / s.total) * 100)}%)` : ''}
+                              {tr('Skor: {a} / {b} benar', { a: s.benar, b: s.total })}{s.total > 0 ? ` (${Math.round((s.benar / s.total) * 100)}%)` : ''}
                             </div>
                           )
                         })()}
 
                         {isAnswered(a) && !locked && !isAutoGrade(a.tipe) && (
-                          <p className="mt-3 text-[11px] text-green-600 font-medium flex items-center gap-1"><span>✓</span> Jawaban disimpan</p>
+                          <p className="mt-3 text-[11px] text-green-600 font-medium flex items-center gap-1"><span>✓</span> {tr('Jawaban disimpan')}</p>
                         )}
                       </div>
                     </div>
@@ -2185,15 +2193,15 @@ export default function LkpdDetailPage() {
                 <div className="no-print mb-2 flex flex-col gap-3">
                   {!locked ? (
                     <button onClick={() => {
-                      let pesan = `Kunci semua jawaban Fase ${fase}?\n\nSetelah dikunci, jawaban TIDAK bisa diubah lagi`
-                      if (gradeItems.length > 0) pesan += ` dan skor akan ditampilkan`
+                      let pesan = tr('Kunci semua jawaban Fase {x}?\n\nSetelah dikunci, jawaban TIDAK bisa diubah lagi', { x: tr(fase) })
+                      if (gradeItems.length > 0) pesan += tr(' dan skor akan ditampilkan')
                       pesan += '.'
-                      if (belumDijawab > 0) pesan += `\n\n⚠ Masih ada ${belumDijawab} aktivitas yang belum dijawab.`
+                      if (belumDijawab > 0) pesan += '\n\n⚠ ' + tr('Masih ada {n} aktivitas yang belum dijawab.', { n: belumDijawab })
                       if (confirm(pesan)) setFaseSelesai(p => ({ ...p, [fase]: true }))
                     }}
                       className="w-full bg-blue-950 hover:bg-blue-900 text-white py-3.5 rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                      Selesai Fase {fase} & Periksa Jawaban
+                      {tr('Selesai Fase {x} & Periksa Jawaban', { x: tr(fase) })}
                     </button>
                   ) : (
                     <>
@@ -2202,10 +2210,10 @@ export default function LkpdDetailPage() {
                           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-gray-800">Fase {fase} selesai & terkunci</p>
+                          <p className="text-sm font-bold text-gray-800">{tr('Fase {x} selesai & terkunci', { x: tr(fase) })}</p>
                           {gradeItems.length > 0
-                            ? <p className="text-xs text-gray-500">Skor objektif: <b className="text-emerald-700">{totalBenar} / {totalSoal}</b> {totalSoal > 0 ? `(${Math.round((totalBenar / totalSoal) * 100)}%)` : ''} · {gradeItems.length} aktivitas dinilai otomatis</p>
-                            : <p className="text-xs text-gray-500">Jawaban telah difinalisasi (tidak ada penilaian otomatis di fase ini)</p>}
+                            ? <p className="text-xs text-gray-500">{tr('Skor objektif:')} <b className="text-emerald-700">{totalBenar} / {totalSoal}</b> {totalSoal > 0 ? `(${Math.round((totalBenar / totalSoal) * 100)}%)` : ''} · {tr('{n} aktivitas dinilai otomatis', { n: gradeItems.length })}</p>
+                            : <p className="text-xs text-gray-500">{tr('Jawaban telah difinalisasi (tidak ada penilaian otomatis di fase ini)')}</p>}
                         </div>
                       </div>
 
@@ -2216,14 +2224,14 @@ export default function LkpdDetailPage() {
                         if (berikut) return (
                           <button onClick={() => pindahFase(berikut)}
                             className="w-full bg-blue-950 hover:bg-blue-900 text-white py-3.5 rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20">
-                            Lanjut ke Fase {berikut}
+                            {tr('Lanjut ke Fase {x}', { x: tr(berikut) })}
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                           </button>
                         )
                         return (
                           <button onClick={() => pindahFase('selesai')}
                             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
-                            Selesai & Lihat Ringkasan
+                            {tr('Selesai & Lihat Ringkasan')}
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
                           </button>
                         )
@@ -2239,7 +2247,7 @@ export default function LkpdDetailPage() {
                       <button onClick={() => sebelum ? pindahFase(sebelum) : pindahFase('intro')}
                         className="text-xs text-gray-400 hover:text-gray-600 transition-all flex items-center gap-1.5 mx-auto">
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
-                        {sebelum ? `Kembali ke Fase ${sebelum}` : 'Kembali ke Halaman Awal'}
+                        {sebelum ? tr('Kembali ke Fase {x}', { x: tr(sebelum) }) : tr('Kembali ke Halaman Awal')}
                       </button>
                     )
                   })()}
@@ -2257,8 +2265,8 @@ export default function LkpdDetailPage() {
                   <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-4">
                     <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-extrabold mb-2">Selamat, LKPD Selesai!</h1>
-                  <p className="text-emerald-50/80 text-sm">Kamu telah menyelesaikan seluruh fase Pembelajaran Mendalam.</p>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold mb-2">{tr('Selamat, LKPD Selesai!')}</h1>
+                  <p className="text-emerald-50/80 text-sm">{tr('Kamu telah menyelesaikan seluruh fase Pembelajaran Mendalam.')}</p>
                 </div>
               </div>
 
@@ -2271,11 +2279,11 @@ export default function LkpdDetailPage() {
                   const STY: Record<string, string> = { Memahami: 'text-blue-700 bg-blue-50 border-blue-200', Mengaplikasi: 'text-emerald-700 bg-emerald-50 border-emerald-200', Merefleksi: 'text-amber-700 bg-amber-50 border-amber-200' }
                   return (
                     <div key={f} className={`rounded-2xl border p-4 ${STY[f]}`}>
-                      <p className="text-xs font-bold uppercase tracking-wide opacity-70">Fase {f}</p>
+                      <p className="text-xs font-bold uppercase tracking-wide opacity-70">{tr('Fase {x}', { x: tr(f) })}</p>
                       {soal > 0
                         ? <p className="text-2xl font-extrabold mt-1">{benar}<span className="text-base font-semibold opacity-50">/{soal}</span></p>
-                        : <p className="text-sm font-semibold mt-2">Selesai ✓</p>}
-                      {soal > 0 && <p className="text-[11px] opacity-60 mt-0.5">{Math.round((benar / soal) * 100)}% benar</p>}
+                        : <p className="text-sm font-semibold mt-2">{tr('Selesai')} ✓</p>}
+                      {soal > 0 && <p className="text-[11px] opacity-60 mt-0.5">{tr('{n}% benar', { n: Math.round((benar / soal) * 100) })}</p>}
                     </div>
                   )
                 })}
@@ -2283,8 +2291,8 @@ export default function LkpdDetailPage() {
 
               {/* Cetak PDF */}
               <div className="bg-white border border-gray-200 rounded-2xl p-6 mt-5 text-center">
-                <p className="text-sm font-semibold text-gray-800 mb-1">Kirim &amp; simpan hasil pekerjaanmu</p>
-                <p className="text-xs text-gray-400 mb-4">Kirim jawabanmu ke guru, lalu unduh salinan PDF untuk arsip pribadimu.</p>
+                <p className="text-sm font-semibold text-gray-800 mb-1">{tr('Kirim & simpan hasil pekerjaanmu')}</p>
+                <p className="text-xs text-gray-400 mb-4">{tr('Kirim jawabanmu ke guru, lalu unduh salinan PDF untuk arsip pribadimu.')}</p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button onClick={submitLkpd} disabled={submitState === 'sending' || submitState === 'done'}
@@ -2295,19 +2303,19 @@ export default function LkpdDetailPage() {
                     {submitState === 'sending' && (
                       <>
                         <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" /></svg>
-                        Mengirim...
+                        {tr('Mengirim...')}
                       </>
                     )}
                     {submitState === 'done' && (
                       <>
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                        Jawaban Terkirim
+                        {tr('Jawaban Terkirim')}
                       </>
                     )}
                     {(submitState === 'idle' || submitState === 'error') && (
                       <>
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" /></svg>
-                        {submitState === 'error' ? 'Coba Kirim Lagi' : 'Kirim Jawaban'}
+                        {tr(submitState === 'error' ? 'Coba Kirim Lagi' : 'Kirim Jawaban')}
                       </>
                     )}
                   </button>
@@ -2315,30 +2323,30 @@ export default function LkpdDetailPage() {
                   <button onClick={generatePDF} disabled={generating}
                     className="bg-blue-950 hover:bg-blue-900 text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all inline-flex items-center gap-2 shadow-lg shadow-blue-950/20">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.056 48.056 0 0 1 1.913-.247m10.5 0a48.536 48.536 0 0 0-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5Zm-3 0h.008v.008H15V10.5Z" /></svg>
-                    {generating ? 'Menyiapkan PDF...' : 'Cetak / Download PDF'}
+                    {tr(generating ? 'Menyiapkan PDF...' : 'Cetak / Download PDF')}
                   </button>
                 </div>
 
                 {submitState === 'done' && (
-                  <p className="text-xs text-emerald-600 mt-3">Jawabanmu sudah tersimpan. Terima kasih!</p>
+                  <p className="text-xs text-emerald-600 mt-3">{tr('Jawabanmu sudah tersimpan. Terima kasih!')}</p>
                 )}
                 {submitState === 'error' && (
-                  <p className="text-xs text-red-500 mt-3">Gagal mengirim: {submitMsg}</p>
+                  <p className="text-xs text-red-500 mt-3">{tr('Gagal mengirim:')} {submitMsg}</p>
                 )}
 
                 <div className="mt-4">
                   <button onClick={() => pindahFase(faseTersedia[faseTersedia.length - 1])}
                     className="text-xs text-gray-400 hover:text-gray-600 transition-all inline-flex items-center gap-1.5">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
-                    Kembali ke fase terakhir
+                    {tr('Kembali ke fase terakhir')}
                   </button>
                 </div>
               </div>
 
               {/* Mulai ulang */}
               <div className="text-center mt-5">
-                <button onClick={() => { if (!confirm('Hapus semua jawaban dan mulai ulang dari awal?')) return; localStorage.removeItem(cacheKey); setIdentitas({ nama: '', sekolah: '', kelas: '', anggota: [] }); setIdentitasSelesai(false); setJawaban({}); setFaseSelesai({}); setFaseView('intro') }}
-                  className="text-[11px] text-red-400 hover:text-red-600 border border-red-100 hover:border-red-300 rounded-lg px-4 py-2 transition-all">Mulai Ulang dari Awal</button>
+                <button onClick={() => { if (!confirm(tr('Hapus semua jawaban dan mulai ulang dari awal?'))) return; localStorage.removeItem(cacheKey); setIdentitas({ nama: '', sekolah: '', kelas: '', anggota: [] }); setIdentitasSelesai(false); setJawaban({}); setFaseSelesai({}); setFaseView('intro') }}
+                  className="text-[11px] text-red-400 hover:text-red-600 border border-red-100 hover:border-red-300 rounded-lg px-4 py-2 transition-all">{tr('Mulai Ulang dari Awal')}</button>
               </div>
             </div>
           )}
@@ -2358,20 +2366,20 @@ export default function LkpdDetailPage() {
               <div className="flex items-center justify-between px-4 py-2 bg-blue-950 flex-shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <svg className="w-4 h-4 text-blue-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" /></svg>
-                  <p className="text-white text-xs font-semibold truncate">Peta WebGIS Lampung Edu Gisaster</p>
+                  <p className="text-white text-xs font-semibold truncate">{tr('Peta WebGIS Lampung Edu Gisaster')}</p>
                 </div>
                 <button onClick={() => { setPetaSplitFull(v => !v); setTimeout(() => window.dispatchEvent(new Event('resize')), 80) }}
-                  title={petaSplitFull ? 'Perkecil peta' : 'Perbesar peta'}
+                  title={tr(petaSplitFull ? 'Perkecil peta' : 'Perbesar peta')}
                   className="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-[10px] font-medium px-2 py-1 rounded-md transition-all flex-shrink-0">
                   {petaSplitFull ? (
                     <>
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M15 9h4.5M15 9V4.5M15 9l5.25-5.25M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" /></svg>
-                      Perkecil
+                      {tr('Perkecil')}
                     </>
                   ) : (
                     <>
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
-                      Perbesar
+                      {tr('Perbesar')}
                     </>
                   )}
                 </button>
@@ -2388,10 +2396,10 @@ export default function LkpdDetailPage() {
       {petaMobileBuka && (
         <div className="no-print lg:hidden fixed inset-0 z-[9998] flex flex-col bg-white">
           <div className="flex items-center justify-between bg-blue-950 px-4 py-2.5 flex-shrink-0">
-            <p className="text-white text-sm font-semibold">Peta WebGIS</p>
+            <p className="text-white text-sm font-semibold">{tr('Peta WebGIS')}</p>
             <button onClick={() => setPetaMobileBuka(false)} className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
-              Tutup Peta
+              {tr('Tutup Peta')}
             </button>
           </div>
           <div className="flex-1"><MapComponent mapId="map-lkpd-mobile" height="100%" compact /></div>
@@ -2401,10 +2409,10 @@ export default function LkpdDetailPage() {
       {fullscreenMapId !== null && (
         <div className="fixed inset-0 z-[9999] flex flex-col">
           <div className="flex items-center justify-between bg-blue-950 px-4 py-2.5 flex-shrink-0">
-            <p className="text-white text-sm font-semibold">Peta Bencana Interaktif</p>
+            <p className="text-white text-sm font-semibold">{tr('Peta Bencana Interaktif')}</p>
             <button onClick={() => setFullscreenMapId(null)} className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
-              Tutup
+              {tr('Tutup')}
             </button>
           </div>
           <div className="flex-1"><MapComponent mapId={`map-lkpd-${fullscreenMapId}-full`} height="100%" /></div>

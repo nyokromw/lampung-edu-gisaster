@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import LkpdContent from '@/components/LkpdContent'
+import { T } from '@/lib/i18n'
 
 export default async function LkpdPage() {
   const [{ data: lkpd, error: lkpdError }, { data: kabupaten, error: kabupatenError }, { data: jenisBencana, error: bencanaError }] = await Promise.all([
@@ -19,14 +20,14 @@ export default async function LkpdPage() {
       <header className="border-b border-[#dcecf8] bg-white">
         <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8 lg:px-10">
           <p className="text-xs font-semibold text-[#0b91a6]">Lampung Edu Gisaster</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#193458]">E-LKPD Kebencanaan</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#617e9c]">Pilih wilayah dan jenis bencana, lalu mulai belajar melalui aktivitas berbasis peta.</p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#617e9c]" aria-label="Tahap pembelajaran">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#193458]"><T>E-LKPD Kebencanaan</T></h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#617e9c]"><T>Pilih wilayah dan jenis bencana, lalu mulai belajar melalui aktivitas berbasis peta.</T></p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#617e9c]" aria-label="Tahap pembelajaran / Learning stages">
             {[
               { nama: 'Memahami', warna: 'bg-blue-500' },
               { nama: 'Mengaplikasi', warna: 'bg-emerald-500' },
               { nama: 'Merefleksi', warna: 'bg-amber-500' },
-            ].map(tahap => <span key={tahap.nama} className="inline-flex items-center gap-1.5"><span className={'h-1.5 w-1.5 rounded-full ' + tahap.warna} aria-hidden="true" />{tahap.nama}</span>)}
+            ].map(tahap => <span key={tahap.nama} className="inline-flex items-center gap-1.5"><span className={'h-1.5 w-1.5 rounded-full ' + tahap.warna} aria-hidden="true" /><T k={tahap.nama} /></span>)}
           </div>
         </div>
       </header>

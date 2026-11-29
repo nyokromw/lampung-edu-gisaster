@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import KuisInteraktif, { type Kuis } from '../KuisInteraktif'
+import { useI18n } from '@/lib/i18n'
 
 type TahapId = 'memahami' | 'mengaplikasi' | 'merefleksi'
 const TAHAP: { id: TahapId; judul: string }[] = [
@@ -32,6 +33,7 @@ function ytId(url: string): string | null {
 }
 
 function HtmlEmbed({ kode }: { kode: string }) {
+  const { t } = useI18n()
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [tinggi, setTinggi] = useState(720)
   const dokumen = /<!doctype\s+html|<(?:html|head|body|script|style)(?:\s|>)/i.test(kode)
@@ -52,8 +54,8 @@ function HtmlEmbed({ kode }: { kode: string }) {
   const srcDoc = /<\/body\s*>/i.test(kode) ? kode.replace(/<\/body\s*>/i, `${pengukur}</body>`) : `${kode}\n${pengukur}`
   return <div className="overflow-hidden rounded-xl border border-gray-100 bg-white">
     <div className="flex justify-end border-b border-gray-100 px-3 py-2"><button type="button" onClick={() => iframeRef.current?.requestFullscreen()}
-      className="text-xs font-medium text-teal-700 hover:underline">Lihat layar penuh ↗</button></div>
-    <iframe ref={iframeRef} title="Aktivitas interaktif materi" srcDoc={srcDoc} sandbox="allow-scripts" allowFullScreen
+      className="text-xs font-medium text-teal-700 hover:underline">{t('Lihat layar penuh')} ↗</button></div>
+    <iframe ref={iframeRef} title={t('Aktivitas interaktif materi')} srcDoc={srcDoc} sandbox="allow-scripts" allowFullScreen
       className="block w-full border-0" style={{ height: tinggi }} />
   </div>
 }
@@ -75,18 +77,19 @@ function RenderBlok({ b }: { b: Blok }) {
 function DaftarIsi({ items, aktif, onPilih }: {
   items: Segmen[]; aktif: number; onPilih: (index: number) => void
 }) {
-  return <nav aria-label="Daftar isi materi" className="rounded-xl border border-gray-200 bg-white p-4">
-    <h2 className="mb-4 text-sm font-bold text-gray-900">Daftar isi</h2>
+  const { t } = useI18n()
+  return <nav aria-label={t('Daftar isi materi')} className="rounded-xl border border-gray-200 bg-white p-4">
+    <h2 className="mb-4 text-sm font-bold text-gray-900">{t('Daftar isi')}</h2>
     <div className="space-y-4">
-      {TAHAP.map(t => {
-        const daftar = items.map((item, index) => ({ item, index })).filter(({ item }) => item.tahap === t.id && item.jenis !== 'kuis')
-        return <section key={t.id} aria-label={`Tahap ${t.judul}`}>
-          <h3 className="mb-1.5 text-xs font-bold text-teal-800">{t.judul}</h3>
+      {TAHAP.map(tp => {
+        const daftar = items.map((item, index) => ({ item, index })).filter(({ item }) => item.tahap === tp.id && item.jenis !== 'kuis')
+        return <section key={tp.id} aria-label={t('Tahap {x}', { x: t(tp.judul) })}>
+          <h3 className="mb-1.5 text-xs font-bold text-teal-800">{t(tp.judul)}</h3>
           {daftar.length > 0 &&
             <ol className="space-y-0.5 border-l border-gray-200 pl-2.5">
               {daftar.map(({ item, index }, nomor) => {
                 const sekarang = index === aktif
-                const label = item.judul || `Subbab ${nomor + 1}`
+                const label = item.judul || t('Subbab {n}', { n: nomor + 1 })
                 return <li key={item.id}>
                   <button type="button" aria-current={sekarang ? 'step' : undefined} onClick={() => onPilih(index)}
                     className={`w-full rounded-md px-2 py-1.5 text-left text-xs leading-snug transition ${sekarang ? 'bg-teal-50 font-semibold text-teal-800' : 'text-gray-600 hover:bg-gray-50 hover:text-teal-700'}`}>
@@ -123,6 +126,7 @@ export default function MateriReader({ materi }: { materi: Materi }) {
   const [hasilKuis, setHasilKuis] = useState<Record<string, boolean>>({})
   const [selesai, setSelesai] = useState(false)
   const [menuTerbuka, setMenuTerbuka] = useState(false)
+  const { t } = useI18n()
   const total = items.length
   const sg = items[idx]
   const kuis = items.filter(s => s.jenis === 'kuis' && s.kuis)
@@ -130,20 +134,20 @@ export default function MateriReader({ materi }: { materi: Materi }) {
   const tahapSekarang = sg?.tahap || 'memahami'
   const bukaLangkah = (index: number) => { setIdx(index); setSelesai(false); setMenuTerbuka(false) }
 
-  if (!total) return <div className="rounded-2xl border border-gray-100 bg-gray-50 p-8 text-center text-sm text-gray-500">Materi ini belum memiliki subbab atau kuis.</div>
+  if (!total) return <div className="rounded-2xl border border-gray-100 bg-gray-50 p-8 text-center text-sm text-gray-500">{t('Materi ini belum memiliki subbab atau kuis.')}</div>
 
   if (selesai) return <div>
     <div className="mb-6 rounded-3xl bg-teal-700 p-8 text-center text-white">
-      <h2 className="text-2xl font-bold">Materi Selesai!</h2><p className="mt-1 text-sm text-white/80">{materi.judul}</p>
+      <h2 className="text-2xl font-bold">{t('Materi Selesai!')}</h2><p className="mt-1 text-sm text-white/80">{materi.judul}</p>
     </div>
     {kuis.length > 0 && <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 text-center">
-      <p className="mb-1 text-sm text-gray-500">Hasil kuis kamu</p>
+      <p className="mb-1 text-sm text-gray-500">{t('Hasil kuis kamu')}</p>
       <p className="text-4xl font-bold text-teal-600">{jmlBenar}<span className="text-xl text-gray-400">/{kuis.length}</span></p>
-      <p className="mt-1 text-xs text-gray-500">{Math.round(jmlBenar / kuis.length * 100)}% benar</p>
+      <p className="mt-1 text-xs text-gray-500">{t('{n}% benar', { n: Math.round(jmlBenar / kuis.length * 100) })}</p>
     </div>}
     <div className="flex gap-3">
-      <button type="button" onClick={() => { setIdx(0); setSelesai(false); setHasilKuis({}) }} className="flex-1 rounded-xl bg-gray-100 py-3 font-medium text-gray-700">Ulangi</button>
-      <Link href="/materi" className="flex-1 rounded-xl bg-teal-600 py-3 text-center font-medium text-white">Materi Lain</Link>
+      <button type="button" onClick={() => { setIdx(0); setSelesai(false); setHasilKuis({}) }} className="flex-1 rounded-xl bg-gray-100 py-3 font-medium text-gray-700">{t('Ulangi')}</button>
+      <Link href="/materi" className="flex-1 rounded-xl bg-teal-600 py-3 text-center font-medium text-white">{t('Materi Lain')}</Link>
     </div>
   </div>
 
@@ -155,15 +159,15 @@ export default function MateriReader({ materi }: { materi: Materi }) {
     <div className="mb-4 lg:hidden">
       <button type="button" onClick={() => setMenuTerbuka(v => !v)} aria-expanded={menuTerbuka}
         className="flex w-full items-center justify-between rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-left text-sm font-semibold text-teal-800">
-        <span>Daftar isi</span><span>{menuTerbuka ? 'Tutup ↑' : 'Buka ↓'}</span>
+        <span>{t('Daftar isi')}</span><span>{menuTerbuka ? `${t('Tutup')} ↑` : `${t('Buka')} ↓`}</span>
       </button>
       {menuTerbuka && <div className="mt-2"><DaftarIsi items={items} aktif={idx} onPilih={bukaLangkah} /></div>}
     </div>
     <div className="mb-6 overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
       <div className="border-b border-gray-100 px-5 pb-4 pt-6 sm:px-7">
-        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-teal-700">Tahap {TAHAP.find(t => t.id === tahapSekarang)?.judul} · Langkah {idx + 1}/{total}</p>
+        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-teal-700">{t('Tahap {x}', { x: t(TAHAP.find(tp => tp.id === tahapSekarang)?.judul || '') })} · {t('Langkah {a}/{b}', { a: idx + 1, b: total })}</p>
         {pengantar[tahapSekarang] && <p className="mb-2 text-sm text-gray-600">{pengantar[tahapSekarang]}</p>}
-        <h3 className="text-xl font-bold text-gray-800">{sg.jenis === 'kuis' ? 'Kuis Pembelajaran' : sg.judul || `Subbab ${idx + 1}`}</h3>
+        <h3 className="text-xl font-bold text-gray-800">{sg.jenis === 'kuis' ? t('Kuis Pembelajaran') : sg.judul || t('Subbab {n}', { n: idx + 1 })}</h3>
       </div>
       <div className="flex flex-col gap-5 px-5 py-6 sm:px-7">
         {sg.jenis === 'kuis' && sg.kuis
@@ -173,12 +177,12 @@ export default function MateriReader({ materi }: { materi: Materi }) {
     </div>
     <div className="flex flex-wrap items-center gap-3">
       <button type="button" onClick={() => setIdx(i => Math.max(0, i - 1))} disabled={idx === 0}
-        className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-medium text-gray-600 disabled:opacity-40">← Sebelumnya</button>
+        className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-medium text-gray-600 disabled:opacity-40">← {t('Sebelumnya')}</button>
       <div className="flex-1" />
-      {sg.jenis === 'kuis' && hasilKuis[sg.id] === undefined && <span className="hidden text-[11px] text-amber-700 sm:inline">Jawab kuis atau lanjutkan</span>}
+      {sg.jenis === 'kuis' && hasilKuis[sg.id] === undefined && <span className="hidden text-[11px] text-amber-700 sm:inline">{t('Jawab kuis atau lanjutkan')}</span>}
       {idx < total - 1
-        ? <button type="button" onClick={() => setIdx(i => i + 1)} className="rounded-xl bg-teal-600 px-6 py-3 text-sm font-medium text-white">Lanjut →</button>
-        : <button type="button" onClick={() => setSelesai(true)} className="rounded-xl bg-teal-600 px-6 py-3 text-sm font-medium text-white">Selesai ✓</button>}
+        ? <button type="button" onClick={() => setIdx(i => i + 1)} className="rounded-xl bg-teal-600 px-6 py-3 text-sm font-medium text-white">{t('Lanjut')} →</button>
+        : <button type="button" onClick={() => setSelesai(true)} className="rounded-xl bg-teal-600 px-6 py-3 text-sm font-medium text-white">{t('Selesai')} ✓</button>}
     </div>
     </div>
   </div>

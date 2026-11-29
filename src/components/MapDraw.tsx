@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '@/lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
@@ -34,6 +35,7 @@ function makeMarkerIcon(warna: string, nomor: number) {
 }
 
 export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
+  const { t: tr } = useI18n()
   const divRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const [items, setItems] = useState<GambarItem[]>([])
@@ -186,7 +188,7 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
             </svg>
-            {drawMode === 'titik' ? 'Klik peta...' : 'Tambah Titik'}
+            {tr(drawMode === 'titik' ? 'Klik peta...' : 'Tambah Titik')}
           </button>
         )}
         {(mode === 'polygon' || mode === 'keduanya') && drawMode !== 'polygon' && (
@@ -195,22 +197,22 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 7.5A2.25 2.25 0 0 1 7.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25v-9Z" />
             </svg>
-            Gambar Area
+            {tr('Gambar Area')}
           </button>
         )}
         {drawMode === 'polygon' && (
           <div className="flex flex-col gap-1">
             <div className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-md">
-              {polygonPoints.length} titik — klik peta
+              {tr('{n} titik — klik peta', { n: polygonPoints.length })}
             </div>
             {polygonPoints.length >= 3 && (
               <button onClick={selesaiPolygon} className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-md hover:bg-green-700">
-                ✓ Selesai Area
+                ✓ {tr('Selesai Area')}
               </button>
             )}
             <button onClick={() => { if (polylinePreviewRef.current && mapRef.current) { mapRef.current.removeLayer(polylinePreviewRef.current); polylinePreviewRef.current = null } setPolygonPoints([]); setDrawMode(null) }}
               className="bg-white text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium shadow-md">
-              Batal
+              {tr('Batal')}
             </button>
           </div>
         )}
@@ -241,19 +243,19 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
       {selectedItem && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1001] bg-white rounded-2xl shadow-xl border border-gray-200 p-4 w-72">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-bold text-gray-700">Edit {selectedItem.tipe === 'titik' ? 'Titik' : 'Area'}</p>
+            <p className="text-xs font-bold text-gray-700">{tr(selectedItem.tipe === 'titik' ? 'Edit Titik' : 'Edit Area')}</p>
             <button onClick={batalEdit} className="text-gray-400 hover:text-gray-600 text-xs">✕</button>
           </div>
           <div className="flex flex-col gap-2.5">
             <div>
-              <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Label</label>
+              <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{tr('Label')}</label>
               <input className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:border-blue-400"
                 value={editLabel} onChange={e => setEditLabel(e.target.value)} />
             </div>
             <div className="flex gap-3">
               <div className="flex-1">
                 <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">
-                  {selectedItem.tipe === 'titik' ? 'Warna Titik' : 'Warna Isi'}
+                  {tr(selectedItem.tipe === 'titik' ? 'Warna Titik' : 'Warna Isi')}
                 </label>
                 <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-2 py-1.5">
                   <input type="color" value={editWarna} onChange={e => setEditWarna(e.target.value)}
@@ -263,7 +265,7 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
               </div>
               <div className="flex-1">
                 <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">
-                  {selectedItem.tipe === 'titik' ? 'Warna Border' : 'Warna Stroke'}
+                  {tr(selectedItem.tipe === 'titik' ? 'Warna Border' : 'Warna Stroke')}
                 </label>
                 <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-2 py-1.5">
                   <input type="color" value={editWarnaStroke} onChange={e => setEditWarnaStroke(e.target.value)}
@@ -285,11 +287,11 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
             <div className="flex gap-2 mt-1">
               <button onClick={applyEdit}
                 className="flex-1 bg-blue-950 text-white text-xs py-2 rounded-lg font-medium hover:bg-blue-900 transition-all">
-                Simpan
+                {tr('Simpan')}
               </button>
               <button onClick={() => { hapusItem(selectedItem.id) }}
                 className="text-xs bg-red-50 text-red-500 border border-red-100 px-3 py-2 rounded-lg hover:bg-red-100 transition-all">
-                Hapus
+                {tr('Hapus')}
               </button>
             </div>
           </div>
@@ -307,10 +309,10 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
       ) : (
         <div className="fixed inset-0 z-[9999] flex flex-col">
           <div className="bg-blue-950 px-4 py-2.5 flex items-center justify-between flex-shrink-0">
-            <p className="text-white text-sm font-semibold">Mode Menggambar — Peta Penuh</p>
+            <p className="text-white text-sm font-semibold">{tr('Mode Menggambar — Peta Penuh')}</p>
             <button onClick={() => setFullscreen(false)}
               className="text-white/70 hover:text-white text-xs px-3 py-1.5 bg-white/10 rounded-lg transition-all">
-              Tutup (ESC)
+              {tr('Tutup (ESC)')}
             </button>
           </div>
           <div className="flex-1">{mapContent}</div>
@@ -320,7 +322,7 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
       {/* Daftar gambar */}
       {items.length > 0 && (
         <div className="bg-gray-50 rounded-xl border border-gray-200 p-3">
-          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Gambar di Peta ({items.length})</p>
+          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">{tr('Gambar di Peta ({n})', { n: items.length })}</p>
           <div className="flex flex-col gap-1.5">
             {items.map(item => (
               <div key={item.id}
@@ -328,18 +330,18 @@ export default function MapDraw({ aktivitasId, mode, onDataChange }: Props) {
                   ${selectedId === item.id ? 'border-blue-400 bg-blue-50' : 'border-gray-100'}`}>
                 <div className="w-3 h-3 rounded-full flex-shrink-0 border border-white/80" style={{ background: item.warna, boxShadow: '0 0 0 1px rgba(0,0,0,0.15)' }} />
                 <span className="text-xs text-gray-700 flex-1 font-medium">{item.label}</span>
-                <span className="text-[10px] text-gray-400 capitalize">{item.tipe}</span>
+                <span className="text-[10px] text-gray-400 capitalize">{tr(item.tipe)}</span>
                 <button
                   onClick={() => { setSelectedId(item.id); setEditLabel(item.label); setEditWarna(item.warna); setEditWarnaStroke(item.warnaStroke); setEditOpacity(item.opacity) }}
                   className="text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md hover:bg-blue-100 transition-all">
-                  Edit
+                  {tr('Edit')}
                 </button>
                 <button onClick={e => { e.stopPropagation(); hapusItem(item.id) }}
                   className="text-[10px] text-red-400 hover:text-red-600 px-1">✕</button>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-gray-400 mt-2">Klik tombol Edit atau langsung klik titik/area di peta untuk mengubah tampilan</p>
+          <p className="text-[10px] text-gray-400 mt-2">{tr('Klik tombol Edit atau langsung klik titik/area di peta untuk mengubah tampilan')}</p>
         </div>
       )}
     </div>

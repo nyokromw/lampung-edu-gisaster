@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { useI18n } from '@/lib/i18n'
 
 type Materi = {
   id: string | number
@@ -85,6 +86,7 @@ export default function MateriPage() {
   const [retry, setRetry] = useState(0)
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState('semua')
+  const { t } = useI18n()
 
   useEffect(() => {
     let active = true
@@ -122,51 +124,51 @@ export default function MateriPage() {
     const query = search.trim().toLowerCase()
     return materi
       .filter(m => activeFilter === 'semua' || kategori(m) === activeFilter)
-      .filter(m => !query || m.judul.toLowerCase().includes(query) || kategori(m).toLowerCase().includes(query))
+      .filter(m => !query || m.judul.toLowerCase().includes(query) || kategori(m).toLowerCase().includes(query) || t(kategori(m)).toLowerCase().includes(query))
       .sort((a, b) => nomorJudul(a.judul) - nomorJudul(b.judul))
-  }, [materi, activeFilter, search])
+  }, [materi, activeFilter, search, t])
 
   return (
     <main className="min-h-screen bg-[#f6fbff] text-[#17345a]">
       <header className="border-b border-[#dcecf8] bg-white">
         <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8 lg:px-10">
           <p className="text-xs font-semibold text-[#0b91a6]">Lampung Edu Gisaster</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#193458]">Materi Kebencanaan</h1>
-          <p className="mt-2 text-sm text-[#617e9c]">Kenali bencana, pahami risikonya, dan pelajari langkah mitigasinya.</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#193458]">{t('Materi Kebencanaan')}</h1>
+          <p className="mt-2 text-sm text-[#617e9c]">{t('Kenali bencana, pahami risikonya, dan pelajari langkah mitigasinya.')}</p>
           <div className="relative mt-5 max-w-xl">
             <svg className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#6987a8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
-            <input aria-label="Cari materi kebencanaan" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Cari materi banjir, longsor, atau topik lainnya..." className="h-11 w-full rounded-xl border border-[#d9e7f4] bg-[#f6fbff] pl-11 pr-4 text-sm outline-none focus:border-[#2685d4] focus:ring-2 focus:ring-[#d6ecff]" />
+            <input aria-label={t('Cari materi kebencanaan')} type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Cari materi banjir, longsor, atau topik lainnya...')} className="h-11 w-full rounded-xl border border-[#d9e7f4] bg-[#f6fbff] pl-11 pr-4 text-sm outline-none focus:border-[#2685d4] focus:ring-2 focus:ring-[#d6ecff]" />
           </div>
         </div>
       </header>
 
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-9 sm:px-8 lg:px-10" aria-labelledby="daftar-materi">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-          <div><h2 id="daftar-materi" className="mt-1 text-2xl font-bold tracking-tight text-[#193458] sm:text-[28px]">Jelajahi materi</h2></div>
-          {!loading && !loadError && <p className="text-xs text-[#6a83a0]" aria-live="polite">Menampilkan <strong className="text-[#235fa7]">{filtered.length}</strong> dari {materi.length} materi</p>}
+          <div><h2 id="daftar-materi" className="mt-1 text-2xl font-bold tracking-tight text-[#193458] sm:text-[28px]">{t('Jelajahi materi')}</h2></div>
+          {!loading && !loadError && <p className="text-xs text-[#6a83a0]" aria-live="polite">{t('Menampilkan')} <strong className="text-[#235fa7]">{filtered.length}</strong> {t('dari {n} materi', { n: materi.length })}</p>}
         </div>
-        {!loading && !loadError && filters.length > 1 && <div className="-mx-1 mb-7 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Filter kategori materi">
+        {!loading && !loadError && filters.length > 1 && <div className="-mx-1 mb-7 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label={t('Filter kategori materi')}>
           {filters.map(filter => {
             const selected = activeFilter === filter
             return <button key={filter} type="button" onClick={() => setActiveFilter(filter)} aria-pressed={selected} className={selected
               ? 'flex shrink-0 items-center gap-2 rounded-full border border-[#236bd1] bg-[#236bd1] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(35,107,209,.17)]'
               : 'flex shrink-0 items-center gap-2 rounded-full border border-[#d9e7f4] bg-white px-4 py-2 text-xs font-semibold text-[#54708f] transition-colors hover:border-[#7db8e6] hover:text-[#236bd1]'}>
-              {filter === 'semua' ? 'Semua Materi' : filter}
+              {filter === 'semua' ? t('Semua Materi') : t(filter)}
               <span className={selected ? 'rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]' : 'rounded-full bg-[#eef5fb] px-1.5 py-0.5 text-[10px] text-[#6d87a1]'}>{filter === 'semua' ? materi.length : counts[filter]}</span>
             </button>
           })}
         </div>}
 
-        {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Memuat materi">
+        {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label={t('Memuat materi')}>
           {Array.from({ length: 6 }, (_, index) => <div key={index} className="animate-pulse overflow-hidden rounded-2xl border border-[#e1edf7] bg-white"><div className="aspect-video bg-[#e9f3fa]" /><div className="p-4"><div className="h-3 w-20 rounded bg-[#e9f3fa]" /><div className="mt-4 h-5 w-4/5 rounded bg-[#e9f3fa]" /><div className="mt-5 h-3 w-1/2 rounded bg-[#e9f3fa]" /></div></div>)}
         </div> : loadError ? <div className="rounded-[22px] border border-[#dce9f5] bg-white px-6 py-14 text-center shadow-sm">
-          <p className="font-semibold text-[#25486b]">Materi belum dapat dimuat.</p><p className="mt-1 text-sm text-[#7089a1]">Periksa koneksi lalu coba kembali.</p>
-          <button type="button" onClick={() => { setLoading(true); setLoadError(false); setRetry(value => value + 1) }} className="mt-5 rounded-full bg-[#236bd1] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#195bb8]">Muat ulang</button>
+          <p className="font-semibold text-[#25486b]">{t('Materi belum dapat dimuat.')}</p><p className="mt-1 text-sm text-[#7089a1]">{t('Periksa koneksi lalu coba kembali.')}</p>
+          <button type="button" onClick={() => { setLoading(true); setLoadError(false); setRetry(value => value + 1) }} className="mt-5 rounded-full bg-[#236bd1] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#195bb8]">{t('Muat ulang')}</button>
         </div> : filtered.length === 0 ? <div className="rounded-[22px] border border-[#dce9f5] bg-white px-6 py-14 text-center shadow-sm">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#eaf5fc] text-[#2476b4]"><svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg></span>
-          <p className="mt-4 font-semibold text-[#25486b]">{materi.length ? 'Materi tidak ditemukan' : 'Belum ada materi tersedia'}</p>
-          <p className="mt-1 text-sm text-[#7089a1]">{materi.length ? 'Coba kata kunci atau kategori lain.' : 'Silakan kembali lagi nanti.'}</p>
-          {materi.length > 0 && <button type="button" onClick={() => { setSearch(''); setActiveFilter('semua') }} className="mt-5 text-sm font-semibold text-[#236bd1] hover:underline">Tampilkan semua materi</button>}
+          <p className="mt-4 font-semibold text-[#25486b]">{t(materi.length ? 'Materi tidak ditemukan' : 'Belum ada materi tersedia')}</p>
+          <p className="mt-1 text-sm text-[#7089a1]">{t(materi.length ? 'Coba kata kunci atau kategori lain.' : 'Silakan kembali lagi nanti.')}</p>
+          {materi.length > 0 && <button type="button" onClick={() => { setSearch(''); setActiveFilter('semua') }} className="mt-5 text-sm font-semibold text-[#236bd1] hover:underline">{t('Tampilkan semua materi')}</button>}
         </div> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map(m => {
             const label = kategori(m)
@@ -175,11 +177,11 @@ export default function MateriPage() {
             return <Link key={m.id} href={'/materi/' + m.id} className="group flex flex-col overflow-hidden rounded-2xl border border-[#dfebf5] bg-white shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-[#b2d3ee] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246bd0]">
               <SampulMateri materi={m} label={label} tone={tone} />
               <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#0b91a6]">{label}</p>
+                <p className="text-xs font-semibold text-[#0b91a6]">{t(label)}</p>
                 <h3 className="mt-2 text-base font-bold leading-snug text-[#19385e] group-hover:text-[#1d67c8]">{m.judul}</h3>
                 <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-xs">
-                  <span className="text-[#738aa2]">{info.jumlah} subbab{info.adaKuis ? ' · Kuis' : ''}</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#236bd1]">Pelajari <span className="h-4 w-4"><ArrowIcon /></span></span>
+                  <span className="text-[#738aa2]">{t('{n} subbab', { n: info.jumlah })}{info.adaKuis ? ` · ${t('Kuis')}` : ''}</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#236bd1]">{t('Pelajari')} <span className="h-4 w-4"><ArrowIcon /></span></span>
                 </div>
               </div>
             </Link>

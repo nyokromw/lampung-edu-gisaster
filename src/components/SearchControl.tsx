@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useI18n } from '@/lib/i18n'
 import L from 'leaflet'
 
 interface Props {
@@ -50,6 +51,7 @@ function shortName(display_name: string) {
 }
 
 export default function SearchControl({ map, layers = [], onLocationFound }: Props) {
+  const { t: tr } = useI18n()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<NominatimResult[]>([])
   const [localResults, setLocalResults] = useState<LocalResult[]>([])
@@ -182,9 +184,9 @@ export default function SearchControl({ map, layers = [], onLocationFound }: Pro
       const locals = searchLocal(q)
       setLocalResults(locals)
       setShowResults(data.length > 0 || locals.length > 0)
-      if (data.length === 0 && locals.length === 0) setError('Lokasi tidak ditemukan')
+      if (data.length === 0 && locals.length === 0) setError(tr('Lokasi tidak ditemukan'))
     } catch {
-      setError('Gagal terhubung ke server pencarian')
+      setError(tr('Gagal terhubung ke server pencarian'))
     }
     setLoading(false)
   }
@@ -265,7 +267,7 @@ export default function SearchControl({ map, layers = [], onLocationFound }: Pro
         </svg>
         <input type="text"
           className="flex-1 text-xs text-gray-700 bg-transparent outline-none placeholder-gray-400 min-w-0"
-          placeholder="Nama lokasi atau -5.43, 105.26..."
+          placeholder={tr('Nama lokasi atau -5.43, 105.26...')}
           value={query}
           onChange={e => handleChange(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleEnter()}
@@ -289,12 +291,12 @@ export default function SearchControl({ map, layers = [], onLocationFound }: Pro
           className="mt-1 w-full flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 hover:bg-blue-100 transition-all">
           <div className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
           <div className="text-left">
-            <p className="text-[11px] font-semibold text-blue-800">Koordinat terdeteksi</p>
+            <p className="text-[11px] font-semibold text-blue-800">{tr('Koordinat terdeteksi')}</p>
             <p className="text-[10px] text-blue-500">
               {(() => { const c = parseCoordinate(query); return c ? `Lat: ${c[0].toFixed(6)}, Lon: ${c[1].toFixed(6)}` : '' })()}
             </p>
           </div>
-          <span className="text-[10px] text-blue-500 ml-auto">Tekan Enter ↵</span>
+          <span className="text-[10px] text-blue-500 ml-auto">{tr('Tekan Enter ↵')}</span>
         </button>
       )}
 
@@ -317,7 +319,7 @@ export default function SearchControl({ map, layers = [], onLocationFound }: Pro
                 </button>
               ))}
               {results.length > 0 && (
-                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest px-3 pt-2 pb-1 bg-gray-50/50">Lokasi Umum</p>
+                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest px-3 pt-2 pb-1 bg-gray-50/50">{tr('Lokasi Umum')}</p>
               )}
             </>
           )}
