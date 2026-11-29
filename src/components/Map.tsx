@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, useCallback } from 'react'
+import { useI18n } from '@/lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { supabase } from '@/lib/supabase'
@@ -10,7 +11,7 @@ import CrossSection from './CrossSection'
 import OverlayControl from './OverlayControl'
 import * as turf from '@turf/turf'
 
-interface Kabupaten { id: number; nama: string }
+interface Kabupaten { id: number; nama: string; tersedia?: boolean }
 interface LegendaItem { nilai: string; label: string; warna: string }
 interface Legenda { field: string; items: LegendaItem[] }
 interface LayerPeta {
@@ -240,6 +241,7 @@ function StatusBar({ map, hoverCoord, clickCoord, elevation, onCopy, copied, onC
   bottomOffset?: number
   compact?: boolean
 }) {
+  const { t: tr } = useI18n()
   const [scaleText, setScaleText] = useState('')
   const [scaleWidth, setScaleWidth] = useState(0)
 
@@ -273,14 +275,14 @@ function StatusBar({ map, hoverCoord, clickCoord, elevation, onCopy, copied, onC
       <div className="flex items-center gap-0 bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg text-gray-600 select-none overflow-hidden">
         {/* Koordinat */}
         <div className={`flex items-center gap-1.5 px-3.5 py-1.5 border-r border-gray-200 min-w-[168px] ${clickCoord ? 'pointer-events-auto' : ''}`}>
-          {clickCoord && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 flex-shrink-0" title="Koordinat terkunci" />}
+          {clickCoord && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 flex-shrink-0" title={tr('Koordinat terkunci')} />}
           <span className="text-[10px] font-mono tabular-nums whitespace-nowrap">
             {coord ? `${coord.lat.toFixed(5)}, ${coord.lng.toFixed(5)}` : '—'}
           </span>
           {clickCoord && (
             <>
               <button onClick={onCopy} className="text-[9px] font-sans text-blue-600 hover:text-blue-800 font-semibold ml-auto">
-                {copied ? '✓' : 'Salin'}
+                {copied ? '✓' : tr('Salin')}
               </button>
               <button onClick={onClear} className="text-[10px] text-gray-300 hover:text-gray-500 leading-none">✕</button>
             </>
@@ -310,6 +312,7 @@ function StatusBar({ map, hoverCoord, clickCoord, elevation, onCopy, copied, onC
 }
 
 function SimpleLayerRow({ l, mapRef, onToggle }: { l: LayerState; mapRef: React.MutableRefObject<L.Map | null>; onToggle: () => void }) {
+  const { t: tr } = useI18n()
   const [showKelas, setShowKelas] = useState(false)
   const zoomTo = () => {
     const map = mapRef.current
@@ -324,14 +327,14 @@ function SimpleLayerRow({ l, mapRef, onToggle }: { l: LayerState; mapRef: React.
       <div className="flex items-center gap-2 px-2.5 py-2 bg-white">
         <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ background: l.info.warna || '#3388ff' }} />
         <span className="text-[11px] font-medium text-gray-700 flex-1 truncate">{l.info.nama}</span>
-        <button onClick={zoomTo} title="Zoom ke layer"
+        <button onClick={zoomTo} title={tr('Zoom ke layer')}
           className="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-100 transition-all text-gray-400 hover:text-blue-600">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
           </svg>
         </button>
         {l.subLayers.length > 0 && (
-          <button onClick={() => setShowKelas(s => !s)} title="Pengaturan kelas"
+          <button onClick={() => setShowKelas(s => !s)} title={tr('Pengaturan kelas')}
             className={`w-6 h-6 flex items-center justify-center rounded transition-all ${showKelas ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'}`}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
@@ -339,7 +342,7 @@ function SimpleLayerRow({ l, mapRef, onToggle }: { l: LayerState; mapRef: React.
             </svg>
           </button>
         )}
-        <button onClick={onToggle} title="Hapus layer"
+        <button onClick={onToggle} title={tr('Hapus layer')}
           className="w-6 h-6 flex items-center justify-center rounded hover:bg-red-50 text-gray-300 hover:text-red-400 transition-all">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -362,6 +365,7 @@ function SimpleLayerRow({ l, mapRef, onToggle }: { l: LayerState; mapRef: React.
 }
 
 export default function Map({ mapId = 'map', compact = false, height }: { mapId?: string; compact?: boolean; height?: string }) {
+  const { t: tr } = useI18n()
   const [kabupatenList, setKabupatenList] = useState<Kabupaten[]>([])
   const [selectedKabupaten, setSelectedKabupaten] = useState<number | null>(null)
   const [layers, setLayers] = useState<LayerState[]>([])
@@ -752,12 +756,26 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
   }
 
   useEffect(() => {
-    supabase.from('kabupaten').select('*').then(({ data }) => { if (data) setKabupatenList(data) })
+    // Hanya wilayah yang sudah punya layer terbit yang bisa dipilih; sisanya ditampilkan nonaktif.
+    // Default: wilayah pertama yang datanya tersedia (saat ini Bandar Lampung).
+    Promise.all([
+      supabase.from('kabupaten').select('*').order('id'),
+      supabase.from('layer_peta').select('kabupaten_id').eq('published', true),
+    ]).then(([kabRes, layerRes]) => {
+      const kabs = (kabRes.data || []) as Kabupaten[]
+      const adaData = new Set((layerRes.data || []).map((r: { kabupaten_id: number }) => r.kabupaten_id))
+      const list = kabs
+        .map(k => ({ ...k, tersedia: adaData.has(k.id) }))
+        .sort((a, b) => Number(b.tersedia) - Number(a.tersedia))
+      setKabupatenList(list)
+      const def = list.find(k => /bandar lampung/i.test(k.nama) && k.tersedia) || list.find(k => k.tersedia)
+      if (def) setSelectedKabupaten(prev => prev ?? def.id)
+    })
   }, [])
 
   useEffect(() => {
     if (mapRef.current) return
-    const m = L.map(mapId, { zoomControl: false }).setView([-5.4, 105.2], 9)
+    const m = L.map(mapId, { zoomControl: false }).setView([-5.42, 105.27], 12)
     L.control.zoom({ position: 'bottomright' }).addTo(m)
     
     const defaultBm = BASEMAPS.find(b => b.id === 'terrain')!
@@ -1313,19 +1331,19 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
               <div
                 draggable
                 onDragStart={(e) => { setDragIndex(globalIndex); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(globalIndex)) } catch (_) {} }}
-                title="Tahan & geser untuk memindahkan (atau klik panah)"
+                title={tr('Tahan & geser untuk memindahkan (atau klik panah)')}
                 className="flex flex-col flex-shrink-0 -my-0.5 px-0.5 rounded cursor-grab active:cursor-grabbing hover:bg-gray-100">
                 <button onClick={() => pindahLayer(globalIndex, -1)} disabled={!bisaNaik}
-                  title={bisaNaik ? 'Naikkan layer' : 'Sudah paling atas'}
+                  title={tr(bisaNaik ? 'Naikkan layer' : 'Sudah paling atas')}
                   className={`leading-none text-[8px] px-0.5 ${bisaNaik ? 'text-gray-400 hover:text-blue-600' : 'text-gray-200 cursor-default'}`}>▲</button>
                 <button onClick={() => pindahLayer(globalIndex, 1)} disabled={!bisaTurun}
-                  title={bisaTurun ? 'Turunkan layer' : 'Sudah paling bawah'}
+                  title={tr(bisaTurun ? 'Turunkan layer' : 'Sudah paling bawah')}
                   className={`leading-none text-[8px] px-0.5 ${bisaTurun ? 'text-gray-400 hover:text-blue-600' : 'text-gray-200 cursor-default'}`}>▼</button>
               </div>
             )
           })()}
           {/* Mata */}
-          <button onClick={() => toggleLayer(globalIndex)} title={l.visible ? 'Sembunyikan' : 'Tampilkan'}
+          <button onClick={() => toggleLayer(globalIndex)} title={tr(l.visible ? 'Sembunyikan' : 'Tampilkan')}
             className={`w-5 h-5 flex items-center justify-center rounded flex-shrink-0 transition-all ${l.visible ? 'text-gray-500 hover:text-gray-700' : 'text-gray-300 hover:text-gray-500'}`}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               {l.visible
@@ -1340,7 +1358,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
               : isGaris ? (l.style.strokeColor || l.info.warna || '#0284c7')
               : (l.info.warna || '#3388ff')
             return (
-              <div className="relative w-3.5 h-3.5 flex-shrink-0" title="Ganti warna">
+              <div className="relative w-3.5 h-3.5 flex-shrink-0" title={tr('Ganti warna')}>
                 {/* Admin = tampilkan sebagai cincin (stroke), lain = isi */}
                 {isAdmin
                   ? <div className="w-3.5 h-3.5 rounded-sm bg-white" style={{ border: `2px solid ${warnaKini}` }} />
@@ -1355,17 +1373,17 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
           })()}
           <button onClick={() => toggleStylePanel(globalIndex)} className="text-[10px] text-gray-700 flex-1 text-left truncate font-medium">{l.info.nama}</button>
           {/* Gear */}
-          <button onClick={() => toggleStylePanel(globalIndex)} title="Pengaturan"
+          <button onClick={() => toggleStylePanel(globalIndex)} title={tr('Pengaturan')}
             className={`w-5 h-5 flex items-center justify-center rounded flex-shrink-0 transition-all ${l.showStylePanel ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.43.992a6.759 6.759 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
           </button>
           {/* Zoom */}
-          <button onClick={() => zoomToLayer(globalIndex)} title="Zoom ke layer"
+          <button onClick={() => zoomToLayer(globalIndex)} title={tr('Zoom ke layer')}
             className="w-5 h-5 flex items-center justify-center rounded flex-shrink-0 text-gray-400 hover:text-blue-600 transition-all">
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
           </button>
           {/* Hapus */}
-          <button onClick={() => { if (isHasil) clearHasilLayer(); else toggleAvailableLayer(l.info) }} title="Hapus layer"
+          <button onClick={() => { if (isHasil) clearHasilLayer(); else toggleAvailableLayer(l.info) }} title={tr('Hapus layer')}
             className="w-5 h-5 flex items-center justify-center rounded flex-shrink-0 text-gray-300 hover:text-red-400 transition-all">
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
           </button>
@@ -1376,7 +1394,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
           <div className="mx-2 mb-2 pt-2 border-t border-gray-100 flex flex-col gap-2">
             {/* Opacity: −/+ dan preset (tanpa geser) */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-gray-400 w-10 flex-shrink-0">Opacity</span>
+              <span className="text-[9px] text-gray-400 w-10 flex-shrink-0">{tr('Opacity')}</span>
               <button onClick={() => setOpacityFor(globalIndex, op - 0.1)} className="w-5 h-5 rounded border border-gray-200 text-gray-500 hover:bg-gray-50 flex items-center justify-center flex-shrink-0 text-xs">−</button>
               <span className="text-[10px] text-gray-600 tabular-nums w-8 text-center flex-shrink-0">{opPct}%</span>
               <button onClick={() => setOpacityFor(globalIndex, op + 0.1)} className="w-5 h-5 rounded border border-gray-200 text-gray-500 hover:bg-gray-50 flex items-center justify-center flex-shrink-0 text-xs">+</button>
@@ -1389,16 +1407,16 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
             </div>
             {/* Garis tepi: tebal + Tanpa + warna stroke */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-gray-400 w-10 flex-shrink-0">Garis</span>
+              <span className="text-[9px] text-gray-400 w-10 flex-shrink-0">{tr('Garis')}</span>
               <div className="flex gap-1 items-center flex-wrap">
                 <button onClick={() => applyStyle(globalIndex, { strokeWidth: 0 })}
-                  className={`text-[9px] px-2 py-0.5 rounded border transition-all ${l.style.strokeWidth < 0.01 ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'}`}>Tanpa</button>
+                  className={`text-[9px] px-2 py-0.5 rounded border transition-all ${l.style.strokeWidth < 0.01 ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'}`}>{tr('Tanpa')}</button>
                 {GARIS_PRESET.map(g => (
                   <button key={g.label} onClick={() => applyStyle(globalIndex, { strokeWidth: g.w })}
-                    className={`text-[9px] px-2 py-0.5 rounded border transition-all ${Math.abs(l.style.strokeWidth - g.w) < 0.01 ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'}`}>{g.label}</button>
+                    className={`text-[9px] px-2 py-0.5 rounded border transition-all ${Math.abs(l.style.strokeWidth - g.w) < 0.01 ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'}`}>{tr(g.label)}</button>
                 ))}
                 {/* Warna garis */}
-                <div className="relative w-5 h-5 flex-shrink-0 ml-0.5" title="Warna garis">
+                <div className="relative w-5 h-5 flex-shrink-0 ml-0.5" title={tr('Warna garis')}>
                   <div className="w-5 h-5 rounded border border-gray-200 flex items-center justify-center" style={{ background: l.style.strokeWidth < 0.01 ? '#fff' : l.style.strokeColor }}>
                     {l.style.strokeWidth < 0.01 && <span className="text-[8px] text-gray-300">—</span>}
                   </div>
@@ -1410,7 +1428,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
             </div>
             {/* Label */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-gray-400 w-10 flex-shrink-0">Label</span>
+              <span className="text-[9px] text-gray-400 w-10 flex-shrink-0">{tr('Label')}</span>
               <button onClick={() => applyStyle(globalIndex, { showLabels: !l.style.showLabels })}
                 className={`text-[9px] px-2.5 py-0.5 rounded border font-medium transition-all ${l.style.showLabels ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'}`}>{l.style.showLabels ? 'ON' : 'OFF'}</button>
             </div>
@@ -1424,7 +1442,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
               const si = l.subLayers.indexOf(sl)
               return (
               <div key={sl.tingkat} className={`flex items-center gap-1.5 ${!sl.visible ? 'opacity-40' : ''}`}>
-                <button onClick={() => toggleSubLayer(globalIndex, si)} title={sl.visible ? 'Sembunyikan kelas' : 'Tampilkan kelas'}
+                <button onClick={() => toggleSubLayer(globalIndex, si)} title={tr(sl.visible ? 'Sembunyikan kelas' : 'Tampilkan kelas')}
                   className="w-4 h-4 flex items-center justify-center rounded text-gray-400 hover:text-gray-600 flex-shrink-0">
                   <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     {sl.visible
@@ -1432,7 +1450,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                       : <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />}
                   </svg>
                 </button>
-                <div className="relative w-3 h-3 flex-shrink-0" title="Ganti warna kelas">
+                <div className="relative w-3 h-3 flex-shrink-0" title={tr('Ganti warna kelas')}>
                   <div className="w-3 h-3 rounded-sm border border-black/10" style={{ background: sl.warna }} />
                   <input type="color" value={sl.warna}
                     onChange={e => {
@@ -1485,7 +1503,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                 {/* Header wilayah */}
                 <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-50 border-b border-gray-100">
                   <svg className="w-3 h-3 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
-                  <span className="text-[10px] font-semibold text-gray-600 flex-1">Wilayah</span>
+                  <span className="text-[10px] font-semibold text-gray-600 flex-1">{tr('Wilayah')}</span>
                   <span className="text-[9px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-full tabular-nums">{tampil}/{names.length}</span>
                 </div>
                 {/* Pencarian */}
@@ -1493,7 +1511,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                   <div className="flex items-center gap-1.5 bg-gray-50 rounded-md px-2 py-1">
                     <svg className="w-3 h-3 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
                     <input value={wilayahCari[l.info.id] || ''} onChange={e => setWilayahCari(prev => ({ ...prev, [l.info.id]: e.target.value }))}
-                      placeholder="Cari wilayah..." className="bg-transparent text-[10px] text-gray-700 flex-1 outline-none placeholder:text-gray-400" />
+                      placeholder={tr('Cari wilayah...')} className="bg-transparent text-[10px] text-gray-700 flex-1 outline-none placeholder:text-gray-400" />
                     {cari && <button onClick={() => setWilayahCari(prev => ({ ...prev, [l.info.id]: '' }))} className="text-gray-300 hover:text-gray-500 text-[11px] leading-none flex-shrink-0">✕</button>}
                   </div>
                 </div>
@@ -1503,17 +1521,17 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                     setHiddenWilayah(prev => ({ ...prev, [l.info.id]: [] }))
                     const gjl = l.layer as any
                     if (gjl?.eachLayer) gjl.eachLayer((child: any) => { const el = child._path; if (el) el.style.display = ''; if (child._icon) child._icon.style.display = '' })
-                  }} className="text-[9px] text-blue-600 hover:underline">Tampilkan semua</button>
+                  }} className="text-[9px] text-blue-600 hover:underline">{tr('Tampilkan semua')}</button>
                   <span className="text-gray-200">·</span>
                   <button onClick={() => {
                     setHiddenWilayah(prev => ({ ...prev, [l.info.id]: [...names] }))
                     const gjl = l.layer as any
                     if (gjl?.eachLayer) gjl.eachLayer((child: any) => { const el = child._path; if (el) el.style.display = 'none'; if (child._icon) child._icon.style.display = 'none' })
-                  }} className="text-[9px] text-gray-500 hover:underline">Sembunyikan semua</button>
+                  }} className="text-[9px] text-gray-500 hover:underline">{tr('Sembunyikan semua')}</button>
                 </div>
                 {/* Daftar */}
                 <div className="max-h-44 overflow-y-auto py-0.5">
-                  {terfilter.length === 0 && <p className="text-[10px] text-gray-400 text-center py-3">Tidak ditemukan</p>}
+                  {terfilter.length === 0 && <p className="text-[10px] text-gray-400 text-center py-3">{tr('Tidak ditemukan')}</p>}
                   {terfilter.map(nama => {
                     const aktif = !hidden.includes(nama)
                     return (
@@ -1523,8 +1541,8 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                           {aktif && <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>}
                         </button>
                         <span className={`text-[10px] flex-1 truncate ${aktif ? 'text-gray-700' : 'text-gray-400'}`}>{nama}</span>
-                        <button onClick={() => setHanya(nama)} title="Tampilkan hanya wilayah ini"
-                          className="text-[8px] text-blue-600 opacity-0 group-hover:opacity-100 hover:underline flex-shrink-0 transition-all">hanya ini</button>
+                        <button onClick={() => setHanya(nama)} title={tr('Tampilkan hanya wilayah ini')}
+                          className="text-[8px] text-blue-600 opacity-0 group-hover:opacity-100 hover:underline flex-shrink-0 transition-all">{tr('hanya ini')}</button>
                       </div>
                     )
                   })}
@@ -1563,21 +1581,21 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
           { key: 'basemap', label: 'Peta', d: 'M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z' },
           { key: 'analisis', label: 'Analisis', d: 'M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z' },
         ] as { key: 'layer'|'basemap'|'analisis'; label: string; d: string }[]).map(it => (
-          <button key={it.key} title={it.label}
+          <button key={it.key} title={tr(it.label)}
             onClick={() => setActiveFlyout(prev => prev === it.key ? null : it.key)}
             className={`rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all ${compact ? 'w-8 h-8' : 'w-10 h-10'}
               ${activeFlyout === it.key ? 'bg-white text-blue-950' : 'text-blue-200 hover:bg-white/10'}`}>
             <svg className={compact ? 'w-3.5 h-3.5' : 'w-4.5 h-4.5'} width={compact ? 14 : 18} height={compact ? 14 : 18} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d={it.d} />
             </svg>
-            <span className={`font-semibold leading-none ${compact ? 'text-[6px]' : 'text-[7px]'}`}>{it.label}</span>
+            <span className={`font-semibold leading-none ${compact ? 'text-[6px]' : 'text-[7px]'}`}>{tr(it.label)}</span>
           </button>
         ))}
       </div>
 
       {/* ── TOMBOL INTIP PETA DASAR (toggle) — muncul saat ada layer aktif ── */}
       {layers.length > 0 && !activeFlyout && (
-        <button onClick={togglePeekBasemap} title={peekBasemap ? 'Tampilkan kembali layer' : 'Sembunyikan semua layer untuk lihat peta dasar'}
+        <button onClick={togglePeekBasemap} title={tr(peekBasemap ? 'Tampilkan kembali layer' : 'Sembunyikan semua layer untuk lihat peta dasar')}
           className={`absolute z-[1001] flex items-center gap-1.5 rounded-full shadow-lg font-semibold transition-all
             ${compact ? 'text-[9px] px-2.5 py-1' : 'text-[11px] px-3.5 py-1.5'}
             ${peekBasemap ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-white/95 backdrop-blur text-gray-700 border border-gray-200 hover:bg-gray-50'}`}
@@ -1587,13 +1605,13 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
               ? <><path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></>
               : <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />}
           </svg>
-          {peekBasemap ? 'Tampilkan Layer' : 'Intip Peta Dasar'}
+          {tr(peekBasemap ? 'Tampilkan Layer' : 'Intip Peta Dasar')}
         </button>
       )}
       {toolActive && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1001] bg-amber-500 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
           <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-          {activeMenu === 'ukur' ? 'Mode Ukur — klik di peta' : 'Mode Elevasi — klik di peta'}
+          {tr(activeMenu === 'ukur' ? 'Mode Ukur — klik di peta' : 'Mode Elevasi — klik di peta')}
         </div>
       )}
 
@@ -1611,11 +1629,11 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
             </div>
             <div className="flex-1 min-w-0">
               <p className={`font-bold text-gray-800 leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
-                {activeFlyout === 'layer' ? 'Layer' : activeFlyout === 'basemap' ? 'Peta Dasar' : 'Analisis Spasial'}
+                {tr(activeFlyout === 'layer' ? 'Layer' : activeFlyout === 'basemap' ? 'Peta Dasar' : 'Analisis Spasial')}
               </p>
               {!compact && <p className="text-[10px] text-gray-400">Lampung Edu Gisaster</p>}
             </div>
-            <button onClick={() => setActiveFlyout(null)} title="Tutup"
+            <button onClick={() => setActiveFlyout(null)} title={tr('Tutup')}
               className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all flex-shrink-0">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
             </button>
@@ -1624,11 +1642,11 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
           {/* Wilayah — tampil di flyout Layer & Basemap */}
           {(activeFlyout === 'layer' || activeFlyout === 'basemap') && (
           <div className="px-4 py-2.5 border-b border-gray-100 flex-shrink-0">
-            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Wilayah</p>
+            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">{tr('Wilayah')}</p>
             <select className="w-full text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/20 appearance-none cursor-pointer"
               onChange={(e) => setSelectedKabupaten(Number(e.target.value))} value={selectedKabupaten || ''}>
-              <option value="">Pilih Kabupaten / Kota</option>
-              {kabupatenList.map(kab => <option key={kab.id} value={kab.id}>{kab.nama}</option>)}
+              <option value="">{tr('Pilih Kabupaten / Kota')}</option>
+              {kabupatenList.map(kab => <option key={kab.id} value={kab.id} disabled={!kab.tersedia}>{kab.nama}{kab.tersedia ? '' : ` (${tr('data belum tersedia')})`}</option>)}
             </select>
           </div>
           )}
@@ -1636,7 +1654,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
           {/* Basemap — hanya di flyout Basemap */}
           {activeFlyout === 'basemap' && (
           <div className="px-4 py-2.5 flex-shrink-0 overflow-y-auto">
-            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Pilih Peta Dasar</p>
+            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-2">{tr('Pilih Peta Dasar')}</p>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { id: 'terrain', label: 'Terrain', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/5/16/26' },
@@ -1652,7 +1670,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                   <img src={bm.thumb} alt={bm.label} className="w-full h-12 object-cover"
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                   <div className={`absolute inset-0 flex items-end justify-center pb-0.5 ${activeBasemap === bm.id ? 'bg-blue-600/30' : 'bg-black/25'}`}>
-                    <span className="text-white text-[9px] font-bold drop-shadow">{bm.label}</span>
+                    <span className="text-white text-[9px] font-bold drop-shadow">{tr(bm.label)}</span>
                   </div>
                 </button>
               ))}
@@ -1664,7 +1682,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
               <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${showGoogleLabels ? 'border-blue-600 bg-blue-600' : 'border-gray-300'}`}>
                 {showGoogleLabels && <span className="text-white text-[8px]">✓</span>}
               </div>
-              <span className="text-[11px] text-gray-700 flex-1">Label Jalan & POI</span>
+              <span className="text-[11px] text-gray-700 flex-1">{tr('Label Jalan & POI')}</span>
             </button>
           </div>
           )}
@@ -1681,7 +1699,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                   <button onClick={() => setLayerTab('aktif')}
                     className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all
                       ${layerTab === 'aktif' ? 'bg-blue-950 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
-                    Layer Aktif
+                    {tr('Layer Aktif')}
                     {layers.length > 0 && (
                       <span className={`text-[9px] px-1.5 py-0.5 rounded-full leading-none ${layerTab === 'aktif' ? 'bg-white/25 text-white' : 'bg-blue-100 text-blue-700'}`}>{layers.length}</span>
                     )}
@@ -1690,7 +1708,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                     className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold transition-all
                       ${layerTab === 'pilih' ? 'bg-blue-950 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-                    Pilih Layer
+                    {tr('Pilih Layer')}
                   </button>
                 </div>
 
@@ -1701,11 +1719,11 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                       <>
                         {/* Aksi cepat visibilitas */}
                         <div className="flex items-center gap-2 mb-2.5 pb-2 border-b border-gray-100">
-                          <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider flex-1">Tampilan</span>
+                          <span className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider flex-1">{tr('Tampilan')}</span>
                           <button onClick={() => setSemuaLayerVisible(true)}
-                            className="text-[9px] font-medium text-blue-700 hover:bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md transition-all">Tampilkan semua</button>
+                            className="text-[9px] font-medium text-blue-700 hover:bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md transition-all">{tr('Tampilkan semua')}</button>
                           <button onClick={() => setSemuaLayerVisible(false)}
-                            className="text-[9px] font-medium text-gray-500 hover:bg-gray-50 border border-gray-200 px-2 py-0.5 rounded-md transition-all">Sembunyikan semua</button>
+                            className="text-[9px] font-medium text-gray-500 hover:bg-gray-50 border border-gray-200 px-2 py-0.5 rounded-md transition-all">{tr('Sembunyikan semua')}</button>
                         </div>
                         <div className="flex flex-col gap-1.5">
                           {layers.map(l => renderLayerCard(l))}
@@ -1716,8 +1734,8 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                         <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-2">
                           <svg className="w-5 h-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3" /></svg>
                         </div>
-                        <p className="text-[11px] text-gray-500 font-medium mb-1">Belum ada layer aktif</p>
-                        <p className="text-[10px] text-gray-400 mb-3">Buka "Pilih Layer" untuk menambahkan layer ke peta.</p>
+                        <p className="text-[11px] text-gray-500 font-medium mb-1">{tr('Belum ada layer aktif')}</p>
+                        <p className="text-[10px] text-gray-400 mb-3">{tr('Buka "Pilih Layer" untuk menambahkan layer ke peta.')}</p>
                         <button onClick={() => setLayerTab('pilih')}
                           className="text-[11px] font-semibold text-white bg-blue-950 hover:bg-blue-900 px-4 py-1.5 rounded-lg transition-all">
                           + Pilih Layer
@@ -1732,7 +1750,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                   <div className="px-4 py-3">
                     {availableLayers.length > 0 ? (
                       <>
-                        <p className="text-[10px] text-gray-400 mb-2">Centang layer untuk menampilkannya di peta.</p>
+                        <p className="text-[10px] text-gray-400 mb-2">{tr('Centang layer untuk menampilkannya di peta.')}</p>
                         {(['administrasi', 'fasilitas', 'garis', 'faktor', 'bencana'] as const).map(kat => {
                           const group = availableLayers.filter((l: any) => {
                             const k = l.jenis_bencana?.kategori || 'bencana'
@@ -1741,7 +1759,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                           if (!group.length) return null
                           return (
                             <div key={kat} className="mb-2.5">
-                              <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mb-1">{groupLabels[kat]}</p>
+                              <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mb-1">{tr(groupLabels[kat])}</p>
                               {group.map((l: any) => {
                                 const isOn = selectedLayerIds.has(l.id)
                                 const isLoading = loadingLayerIds.has(l.id)
@@ -1772,7 +1790,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                       </>
                     ) : (
                       <div className="text-center py-10">
-                        <p className="text-[11px] text-gray-400">{selectedKabupaten ? 'Tidak ada layer tersedia' : 'Pilih wilayah dulu untuk melihat layer'}</p>
+                        <p className="text-[11px] text-gray-400">{tr(selectedKabupaten ? 'Tidak ada layer tersedia' : 'Pilih wilayah dulu untuk melihat layer')}</p>
                       </div>
                     )}
                   </div>
@@ -1794,8 +1812,8 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                         ${activeToolKey === item.key ? 'bg-blue-950 text-white' : 'hover:bg-gray-50'}`}>
                       <span className={activeToolKey === item.key ? 'text-white' : 'text-blue-800'}>{item.icon}</span>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-[12px] font-semibold leading-tight ${activeToolKey === item.key ? 'text-white' : 'text-gray-800'}`}>{item.label}</p>
-                        <p className={`text-[10px] mt-0.5 ${activeToolKey === item.key ? 'text-blue-200' : 'text-gray-400'}`}>{item.desc}</p>
+                        <p className={`text-[12px] font-semibold leading-tight ${activeToolKey === item.key ? 'text-white' : 'text-gray-800'}`}>{tr(item.label)}</p>
+                        <p className={`text-[10px] mt-0.5 ${activeToolKey === item.key ? 'text-blue-200' : 'text-gray-400'}`}>{tr(item.desc)}</p>
                       </div>
                       <svg className={`w-3.5 h-3.5 flex-shrink-0 transition-transform ${activeToolKey === item.key ? 'rotate-180 text-blue-300' : 'text-gray-300'}`}
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -1827,7 +1845,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
 
           {/* Footer */}
           <div className="px-4 py-2 border-t border-gray-100 flex-shrink-0">
-            <p className="text-[9px] text-gray-300 text-center">FKIP Universitas Lampung · WGS84</p>
+            <p className="text-[9px] text-gray-300 text-center">{tr('FKIP Universitas Lampung · WGS84')}</p>
           </div>
         </div>
       </div>
@@ -1847,24 +1865,24 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
               </svg>
             </div>
             <div>
-              <p className="text-[13px] font-bold text-gray-800 leading-tight">Layer & Analisis Spasial</p>
+              <p className="text-[13px] font-bold text-gray-800 leading-tight">{tr('Layer & Analisis Spasial')}</p>
               <p className="text-[10px] text-gray-400">Lampung Edu Gisaster</p>
             </div>
           </div>
 
           {/* Wilayah */}
           <div className="px-4 py-2.5 border-b border-gray-100 flex-shrink-0">
-            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Wilayah</p>
+            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">{tr('Wilayah')}</p>
             <select className="w-full text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400/20 appearance-none cursor-pointer"
               onChange={(e) => setSelectedKabupaten(Number(e.target.value))} value={selectedKabupaten || ''}>
-              <option value="">Pilih Kabupaten / Kota</option>
-              {kabupatenList.map(kab => <option key={kab.id} value={kab.id}>{kab.nama}</option>)}
+              <option value="">{tr('Pilih Kabupaten / Kota')}</option>
+              {kabupatenList.map(kab => <option key={kab.id} value={kab.id} disabled={!kab.tersedia}>{kab.nama}{kab.tersedia ? '' : ` (${tr('data belum tersedia')})`}</option>)}
             </select>
           </div>
 
           {/* Basemap thumbnails */}
           <div className="px-4 py-2.5 border-b border-gray-100 flex-shrink-0">
-            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Basemap</p>
+            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-2">{tr('Basemap')}</p>
             <div className="grid grid-cols-4 gap-1.5">
               {[
                 { id: 'terrain', label: 'Terrain', thumb: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/5/16/26' },
@@ -1880,7 +1898,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                   <img src={bm.thumb} alt={bm.label} className="w-full h-10 object-cover"
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                   <div className={`absolute inset-0 flex items-end justify-center pb-0.5 ${activeBasemap === bm.id ? 'bg-blue-600/30' : 'bg-black/25'}`}>
-                    <span className="text-white text-[8px] font-bold drop-shadow">{bm.label}</span>
+                    <span className="text-white text-[8px] font-bold drop-shadow">{tr(bm.label)}</span>
                   </div>
                 </button>
               ))}
@@ -1890,12 +1908,12 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
             <button onClick={() => setPanelTab('layer')}
               className={`flex-1 py-2.5 text-xs font-semibold transition-all border-b-2
                 ${panelTab === 'layer' ? 'border-blue-950 text-blue-950' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>
-              Layer
+              {tr('Layer')}
             </button>
             <button onClick={() => setPanelTab('analisis')}
               className={`flex-1 py-2.5 text-xs font-semibold transition-all border-b-2
                 ${panelTab === 'analisis' ? 'border-blue-950 text-blue-950' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>
-              Analisis Spasial
+              {tr('Analisis Spasial')}
             </button>
           </div>
 
@@ -1909,10 +1927,10 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                 {/* Tambah Layer */}
                 {availableLayers.length > 0 && (
                   <div>
-                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">Tambah Layer</p>
+                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">{tr('Tambah Layer')}</p>
                     {/* Layer Label (Google) — pseudo-layer tetap */}
                     <div className="mb-2">
-                      <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mb-1">Label</p>
+                      <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mb-1">{tr('Label')}</p>
                       <button onClick={() => { setShowGoogleLabels(!showGoogleLabels); setGoogleLabelsVisible(true) }}
                         className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg mb-0.5 text-left transition-all
                           ${showGoogleLabels ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50 border border-transparent'}`}>
@@ -1923,7 +1941,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                         <div className="w-3 h-3 rounded-sm flex-shrink-0 bg-gray-700 flex items-center justify-center">
                           <span className="text-white text-[6px] font-bold">A</span>
                         </div>
-                        <span className="text-[11px] text-gray-700 flex-1 truncate">Label Jalan & POI</span>
+                        <span className="text-[11px] text-gray-700 flex-1 truncate">{tr('Label Jalan & POI')}</span>
                       </button>
                     </div>
                     {(['administrasi', 'fasilitas', 'garis', 'faktor', 'bencana'] as const).map(kat => {
@@ -1934,7 +1952,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                       if (!group.length) return null
                       return (
                         <div key={kat} className="mb-2">
-                          <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mb-1">{groupLabels[kat]}</p>
+                          <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest mb-1">{tr(groupLabels[kat])}</p>
                           {group.map((l: any) => {
                             const isOn = selectedLayerIds.has(l.id)
                             const isLoading = loadingLayerIds.has(l.id)
@@ -1960,7 +1978,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
 
                 {!selectedKabupaten && availableLayers.length === 0 && layers.length === 0 && (
                   <div className="text-center py-10">
-                    <p className="text-[11px] text-gray-400">Pilih kabupaten untuk melihat layer</p>
+                    <p className="text-[11px] text-gray-400">{tr('Pilih kabupaten untuk melihat layer')}</p>
                   </div>
                 )}
 
@@ -1982,8 +2000,8 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                         ${activeToolKey === item.key ? 'bg-blue-950 text-white' : 'hover:bg-gray-50'}`}>
                       <span className={activeToolKey === item.key ? 'text-white' : 'text-blue-800'}>{item.icon}</span>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-[12px] font-semibold leading-tight ${activeToolKey === item.key ? 'text-white' : 'text-gray-800'}`}>{item.label}</p>
-                        <p className={`text-[10px] mt-0.5 ${activeToolKey === item.key ? 'text-blue-200' : 'text-gray-400'}`}>{item.desc}</p>
+                        <p className={`text-[12px] font-semibold leading-tight ${activeToolKey === item.key ? 'text-white' : 'text-gray-800'}`}>{tr(item.label)}</p>
+                        <p className={`text-[10px] mt-0.5 ${activeToolKey === item.key ? 'text-blue-200' : 'text-gray-400'}`}>{tr(item.desc)}</p>
                       </div>
                       <svg className={`w-3.5 h-3.5 flex-shrink-0 transition-transform ${activeToolKey === item.key ? 'rotate-180 text-blue-300' : 'text-gray-300'}`}
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -2005,20 +2023,20 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                         )}
                         {item.key === 'swipe' && (
                           <div className="flex flex-col gap-3">
-                            <p className="text-[10px] text-gray-500">Pilih dua layer untuk dibandingkan secara visual dengan geser pembatas.</p>
+                            <p className="text-[10px] text-gray-500">{tr('Pilih dua layer untuk dibandingkan secara visual dengan geser pembatas.')}</p>
                             <div>
-                              <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 block">Layer Kiri (A)</label>
+                              <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 block">{tr('Layer Kiri (A)')}</label>
                               <select className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-2 bg-white text-gray-700 focus:outline-none focus:border-blue-400"
                                 value={swipeLayerA} onChange={e => { setSwipeLayerA(e.target.value); stopSwipe() }}>
-                                <option value="">Pilih layer...</option>
+                                <option value="">{tr('Pilih layer...')}</option>
                                 {layers.map(l => <option key={l.info.id} value={l.info.id}>{l.info.nama}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 block">Layer Kanan (B)</label>
+                              <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 block">{tr('Layer Kanan (B)')}</label>
                               <select className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-2 bg-white text-gray-700 focus:outline-none focus:border-blue-400"
                                 value={swipeLayerB} onChange={e => { setSwipeLayerB(e.target.value); stopSwipe() }}>
-                                <option value="">Pilih layer...</option>
+                                <option value="">{tr('Pilih layer...')}</option>
                                 {layers.map(l => <option key={l.info.id} value={l.info.id}>{l.info.nama}</option>)}
                               </select>
                             </div>
@@ -2029,13 +2047,13 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
                                   </svg>
-                                  Aktifkan Swipe
+                                  {tr('Aktifkan Swipe')}
                                 </button>
                               ) : (
                                 <div className="flex flex-col gap-2">
                                   <div className="bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-center">
-                                    <p className="text-[11px] font-semibold text-blue-700">Swipe Aktif</p>
-                                    <p className="text-[10px] text-blue-500 mt-0.5">Geser garis di peta untuk membandingkan</p>
+                                    <p className="text-[11px] font-semibold text-blue-700">{tr('Swipe Aktif')}</p>
+                                    <p className="text-[10px] text-blue-500 mt-0.5">{tr('Geser garis di peta untuk membandingkan')}</p>
                                   </div>
                                   <div>
                                     <label className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 block">Posisi: {Math.round(swipePos)}%</label>
@@ -2045,13 +2063,13 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                                   </div>
                                   <button onClick={stopSwipe}
                                     className="w-full bg-gray-100 text-gray-700 py-2 rounded-xl text-sm font-medium hover:bg-gray-200 transition-all">
-                                    Matikan Swipe
+                                    {tr('Matikan Swipe')}
                                   </button>
                                 </div>
                               )
                             )}
                             {swipeLayerA && swipeLayerB && swipeLayerA === swipeLayerB && (
-                              <p className="text-[10px] text-red-500">Layer A dan B harus berbeda.</p>
+                              <p className="text-[10px] text-red-500">{tr('Layer A dan B harus berbeda.')}</p>
                             )}
                           </div>
                         )}
@@ -2066,7 +2084,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
 
           {/* Footer */}
           <div className="px-4 py-2 border-t border-gray-100 flex-shrink-0">
-            <p className="text-[9px] text-gray-300 text-center">FKIP Universitas Lampung · WGS84</p>
+            <p className="text-[9px] text-gray-300 text-center">{tr('FKIP Universitas Lampung · WGS84')}</p>
           </div>
         </div>
       </div>
@@ -2090,12 +2108,12 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
           {/* Label kiri */}
           <div className="absolute top-4 bg-blue-950/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full"
             style={{ left: `calc(${swipePos}% - 16px)`, transform: 'translateX(-100%)' }}>
-            {layers.find(l => l.info.id === swipeLayerA)?.info.nama || 'Layer A'}
+            {layers.find(l => l.info.id === swipeLayerA)?.info.nama || tr('Layer A')}
           </div>
           {/* Label kanan */}
           <div className="absolute top-4 bg-red-700/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full"
             style={{ left: `calc(${swipePos}% + 16px)` }}>
-            {layers.find(l => l.info.id === swipeLayerB)?.info.nama || 'Layer B'}
+            {layers.find(l => l.info.id === swipeLayerB)?.info.nama || tr('Layer B')}
           </div>
         </div>
       )}
@@ -2125,19 +2143,19 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
             let sub = ''
             if (mode === 'fasilitas') {
               const rows = hl.meta?.fasilitasRows || []
-              headline = `${rows.length} fasilitas terdampak`
+              headline = tr('{n} fasilitas terdampak', { n: rows.length })
               const perLayer = [...new Set(rows.map(r => r.layerNama))]
-              sub = perLayer.length > 1 ? `${perLayer.length} jenis fasilitas` : (perLayer[0] || '')
+              sub = perLayer.length > 1 ? tr('{n} jenis fasilitas', { n: perLayer.length }) : (perLayer[0] || '')
             } else if (mode === 'faktor') {
               const rows = hl.meta?.faktorRows || []
               const top = [...rows].sort((a, b) => b.persen - a.persen)[0]
-              headline = top ? `${top.label}: ${top.persen}%` : 'Analisis faktor'
-              sub = 'proporsi tertinggi di zona bahaya'
+              headline = top ? `${top.label}: ${top.persen}%` : tr('Analisis faktor')
+              sub = tr('proporsi tertinggi di zona bahaya')
             } else {
               let total = 0
               hl.subLayers.forEach(sl => { try { total += (sl.layer as any).toGeoJSON?.()?.features?.length ?? 0 } catch (_) {} })
-              headline = `${hl.subLayers.length} kelas hasil overlay`
-              sub = total > 0 ? `${total} fitur` : ''
+              headline = tr('{n} kelas hasil overlay', { n: hl.subLayers.length })
+              sub = total > 0 ? tr('{n} fitur', { n: total }) : ''
             }
             return (
               <div key={hl.info.id} className="bg-white/95 backdrop-blur border border-gray-200 rounded-xl shadow-lg overflow-hidden">
@@ -2150,12 +2168,12 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                     <p className="text-[11px] font-bold text-gray-800 leading-tight truncate">{headline}</p>
                     {sub && <p className="text-[9px] text-gray-400 leading-tight truncate">{sub}</p>}
                   </div>
-                  <button onClick={() => setHasilSheetOpen(o => !o)} title={hasilSheetOpen ? 'Sembunyikan rincian' : 'Lihat rincian'}
+                  <button onClick={() => setHasilSheetOpen(o => !o)} title={tr(hasilSheetOpen ? 'Sembunyikan rincian' : 'Lihat rincian')}
                     className="text-[9px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-0.5 flex-shrink-0">
-                    {hasilSheetOpen ? 'Tutup' : 'Rincian'}
+                    {tr(hasilSheetOpen ? 'Tutup' : 'Rincian')}
                     <svg className={`w-3 h-3 transition-transform ${hasilSheetOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" /></svg>
                   </button>
-                  <button onClick={clearHasilLayer} title="Hapus hasil"
+                  <button onClick={clearHasilLayer} title={tr('Hapus hasil')}
                     className="w-5 h-5 flex items-center justify-center rounded hover:bg-red-50 text-gray-300 hover:text-red-500 transition-all flex-shrink-0">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                   </button>
@@ -2168,7 +2186,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                     {/* FASILITAS */}
                     {mode === 'fasilitas' && (() => {
                       const rows = hl.meta?.fasilitasRows || []
-                      if (rows.length === 0) return <p className="text-[10px] text-gray-400 italic pt-2">Tidak ada fasilitas terdampak.</p>
+                      if (rows.length === 0) return <p className="text-[10px] text-gray-400 italic pt-2">{tr('Tidak ada fasilitas terdampak.')}</p>
                       const perLayer = [...new Set(rows.map(r => r.layerNama))].map(nama => ({ layerNama: nama, items: rows.filter(r => r.layerNama === nama) }))
                       return (
                         <div className="flex flex-col gap-1.5 pt-1">
@@ -2203,7 +2221,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                     {/* FAKTOR — bar ringkas */}
                     {mode === 'faktor' && (() => {
                       const rows = hl.meta?.faktorRows || []
-                      if (rows.length === 0) return <p className="text-[10px] text-gray-400 italic pt-2">Tidak ada data faktor.</p>
+                      if (rows.length === 0) return <p className="text-[10px] text-gray-400 italic pt-2">{tr('Tidak ada data faktor.')}</p>
                       return (
                         <div className="flex flex-col gap-1.5 pt-2">
                           {rows.map(r => (
@@ -2216,7 +2234,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                               <span className="text-[9px] font-bold tabular-nums w-8 text-right flex-shrink-0" style={{ color: r.persen >= 50 ? '#C0392B' : r.persen >= 25 ? '#E67E22' : '#64748b' }}>{r.persen}%</span>
                             </div>
                           ))}
-                          <p className="text-[8px] text-gray-400 pt-1 leading-relaxed">Proporsi area tiap kelas di zona bahaya (Rawan + Sangat Rawan). Proporsi tinggi belum tentu penyebab.</p>
+                          <p className="text-[8px] text-gray-400 pt-1 leading-relaxed">{tr('Proporsi area tiap kelas di zona bahaya (Rawan + Sangat Rawan). Proporsi tinggi belum tentu penyebab.')}</p>
                         </div>
                       )
                     })()}
@@ -2276,7 +2294,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
         <div className={`absolute right-3 z-[1000] ${compact ? 'w-[175px]' : 'w-[180px]'}`} style={{ bottom: compact ? 66 : 92, zoom: compact ? 0.8 : 1 }}>
           <div className="bg-white/95 backdrop-blur border border-gray-200 rounded-xl shadow-lg overflow-hidden select-none">
             <button onClick={() => setLegendOpen(!legendOpen)} className="w-full flex items-center justify-between px-3 py-1.5 border-b border-gray-100 hover:bg-gray-50 transition-all">
-              <span className="text-[10px] font-bold text-gray-600 uppercase tracking-wide">Legenda</span>
+              <span className="text-[10px] font-bold text-gray-600 uppercase tracking-wide">{tr('Legenda')}</span>
               <svg className={`w-3 h-3 text-gray-400 transition-transform ${legendOpen ? '' : 'rotate-180'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
               </svg>
@@ -2286,7 +2304,7 @@ export default function Map({ mapId = 'map', compact = false, height }: { mapId?
                 {showGoogleLabels && (
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-sm flex-shrink-0 bg-gray-700 flex items-center justify-center text-white text-[7px] font-bold">A</span>
-                    <span className="text-[10px] text-gray-600">Label Jalan & POI</span>
+                    <span className="text-[10px] text-gray-600">{tr('Label Jalan & POI')}</span>
                   </div>
                 )}
                 {layers.map((l, lIdx) => {

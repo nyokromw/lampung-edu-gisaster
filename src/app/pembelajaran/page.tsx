@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
+import { T } from '@/lib/i18n'
 
 interface ModulPembelajaran {
   id: string
@@ -38,13 +39,13 @@ export default async function PembelajaranPage() {
         <div className="max-w-5xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-white/10 text-teal-300 text-xs font-medium px-3 py-1.5 rounded-full mb-4 border border-white/10">
             <span className="w-1.5 h-1.5 bg-teal-400 rounded-full" />
-            Pembelajaran Mendalam Bencana
+            <T>Pembelajaran Mendalam Bencana</T>
           </div>
           <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-3">
-            Studi Kasus Kebencanaan Lampung
+            <T>Studi Kasus Kebencanaan Lampung</T>
           </h1>
           <p className="text-blue-200/70 text-sm max-w-xl">
-            Pelajari kasus nyata bencana di Lampung secara mendalam — dari analisis penyebab, dampak spasial, hingga strategi mitigasi berbasis data.
+            <T>Pelajari kasus nyata bencana di Lampung secara mendalam — dari analisis penyebab, dampak spasial, hingga strategi mitigasi berbasis data.</T>
           </p>
         </div>
       </div>
@@ -55,8 +56,8 @@ export default async function PembelajaranPage() {
             <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
             </svg>
-            <p className="text-gray-400 text-sm">Modul pembelajaran belum tersedia</p>
-            <p className="text-gray-300 text-xs mt-1">Admin sedang menyiapkan konten</p>
+            <p className="text-gray-400 text-sm"><T>Modul pembelajaran belum tersedia</T></p>
+            <p className="text-gray-300 text-xs mt-1"><T>Admin sedang menyiapkan konten</T></p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -76,7 +77,7 @@ export default async function PembelajaranPage() {
                   <div className="flex items-center gap-2 mb-2.5">
                     {m.fase && (
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${FASE_COLOR[m.fase] || 'bg-gray-50 text-gray-500 border-gray-200'}`}>
-                        {m.fase}
+                        <T k={m.fase} />
                       </span>
                     )}
                     {m.jenis_bencana && (
@@ -86,7 +87,7 @@ export default async function PembelajaranPage() {
                   <h3 className="font-bold text-gray-800 text-sm mb-2 group-hover:text-blue-700 transition-colors line-clamp-2">{m.judul}</h3>
                   <p className="text-xs text-gray-500 line-clamp-3 leading-relaxed">{m.deskripsi}</p>
                   <div className="mt-4 flex items-center gap-1 text-blue-600 text-xs font-semibold group-hover:translate-x-1 transition-transform">
-                    Pelajari
+                    <T>Pelajari</T>
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                     </svg>

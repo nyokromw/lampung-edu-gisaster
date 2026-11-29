@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState, useRef, type DragEvent, type PointerEvent, type ReactNode } from 'react'
+import { useI18n } from '@/lib/i18n'
 
 export type PilihanGanda = {
   tipe?: 'pilihan_ganda'; pertanyaan: string; pilihan: string[]; jawaban_benar: number; pembahasan: string
@@ -221,6 +222,7 @@ function CariKataPlayer({ kuis, onSelesai }: { kuis: CariKata; onSelesai?: (bena
   const aktif = useRef(false)
   const awalRef = useRef<[number, number] | null>(null)
   const belumSiap = validasiKuis(kuis)
+  const { t } = useI18n()
   const titik = (e: PointerEvent<HTMLDivElement>): [number, number] | null => {
     const rect = papan.current?.getBoundingClientRect()
     if (!rect || e.clientX < rect.left || e.clientY < rect.top || e.clientX >= rect.right || e.clientY >= rect.bottom) return null
@@ -243,8 +245,8 @@ function CariKataPlayer({ kuis, onSelesai }: { kuis: CariKata; onSelesai?: (bena
     })
     if (cocok) {
       setDitemukan(ids => ids.includes(cocok.id) ? ids : [...ids, cocok.id])
-      setPesan(`Kata ${kuis.kata.find(w => w.id === cocok.id)?.jawaban} ditemukan!`)
-    } else setPesan('Belum cocok. Coba pilih huruf pertama dan terakhir dari kata yang dicari.')
+      setPesan(t('Kata {w} ditemukan!', { w: kuis.kata.find(w => w.id === cocok.id)?.jawaban || '' }))
+    } else setPesan(t('Belum cocok. Coba pilih huruf pertama dan terakhir dari kata yang dicari.'))
     awalRef.current = null; setAwal(null); setAkhir(null)
   }
   const pilihKeyboard = (pos: [number, number]) => {
@@ -259,9 +261,9 @@ function CariKataPlayer({ kuis, onSelesai }: { kuis: CariKata; onSelesai?: (bena
   const aktifPath = new Set(awal && akhir ? lintasan(awal, akhir) : awal ? [key(...awal)] : [])
   return <div className="rounded-2xl border border-teal-200 bg-white p-4 text-gray-800 sm:p-5">
     <p className="mb-2 text-sm font-semibold">{kuis.pertanyaan}</p>
-    {belumSiap ? <p className="text-sm text-amber-700">Kuis belum siap: {belumSiap}</p> : <>
-      <p className="mb-3 text-xs text-gray-600">Seret dari huruf pertama ke huruf terakhir. Di ponsel atau dengan keyboard, pilih kedua hurufnya. Arah mendatar, menurun, atau diagonal.</p>
-      <div className="max-w-full overflow-x-auto"><div ref={papan} role="group" aria-label="Kotak cari kata" className="grid w-max select-none gap-px rounded-lg bg-teal-200 p-px touch-none"
+    {belumSiap ? <p className="text-sm text-amber-700">{t('Kuis belum siap:')} {belumSiap}</p> : <>
+      <p className="mb-3 text-xs text-gray-600">{t('Seret dari huruf pertama ke huruf terakhir. Di ponsel atau dengan keyboard, pilih kedua hurufnya. Arah mendatar, menurun, atau diagonal.')}</p>
+      <div className="max-w-full overflow-x-auto"><div ref={papan} role="group" aria-label={t('Kotak cari kata')} className="grid w-max select-none gap-px rounded-lg bg-teal-200 p-px touch-none"
         style={{ gridTemplateColumns: `repeat(${kuis.ukuran}, minmax(0, 2.25rem))` }}
         onPointerDown={e => { if (dinilai) return; const pos = titik(e); if (!pos) return; aktif.current = true; e.currentTarget.setPointerCapture(e.pointerId); if (!awalRef.current) { awalRef.current = pos; setAwal(pos) } setAkhir(pos) }}
         onPointerMove={e => { if (aktif.current && !dinilai) { const pos = titik(e); if (pos) setAkhir(pos) } }}
@@ -269,17 +271,17 @@ function CariKataPlayer({ kuis, onSelesai }: { kuis: CariKata; onSelesai?: (bena
         onPointerCancel={() => { aktif.current = false; setAkhir(null) }}>
         {kuis.grid.map((row, r) => row.split('').map((huruf, c) => {
           const pos = key(r, c)
-          return <button type="button" key={pos} disabled={dinilai} aria-label={`Baris ${r + 1}, kolom ${c + 1}, huruf ${huruf}`}
+          return <button type="button" key={pos} disabled={dinilai} aria-label={t('Baris {r}, kolom {c}, huruf {h}', { r: r + 1, c: c + 1, h: huruf })}
             onClick={e => { if (e.detail === 0) pilihKeyboard([r, c]) }}
             className={`h-9 w-9 text-center text-sm font-bold sm:text-base ${disorot.has(pos) ? 'bg-emerald-300 text-emerald-950' : aktifPath.has(pos) ? 'bg-amber-200 text-amber-950' : 'bg-white text-slate-800'} focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-600`}>{huruf}</button>
         }))}
       </div></div>
-      <div className="mt-3 flex flex-wrap gap-2" aria-label="Daftar kata yang dicari">{kuis.kata.map(w => <span key={w.id} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ditemukan.includes(w.id) ? 'bg-emerald-100 text-emerald-800 line-through' : 'bg-slate-100 text-slate-700'}`}>{w.jawaban}</span>)}</div>
-      <p className="mt-2 text-xs text-slate-600" role="status">{pesan || `${ditemukan.length} dari ${kuis.kata.length} kata ditemukan.`}</p>
+      <div className="mt-3 flex flex-wrap gap-2" aria-label={t('Daftar kata yang dicari')}>{kuis.kata.map(w => <span key={w.id} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ditemukan.includes(w.id) ? 'bg-emerald-100 text-emerald-800 line-through' : 'bg-slate-100 text-slate-700'}`}>{w.jawaban}</span>)}</div>
+      <p className="mt-2 text-xs text-slate-600" role="status">{pesan || t('{a} dari {b} kata ditemukan.', { a: ditemukan.length, b: kuis.kata.length })}</p>
       <div className="mt-4 flex items-center gap-3">
-        {!dinilai ? <button type="button" onClick={() => { setDinilai(true); onSelesai?.(ditemukan.length === kuis.kata.length) }} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white">Periksa jawaban</button>
-          : <><span className={`text-sm font-semibold ${ditemukan.length === kuis.kata.length ? 'text-green-700' : 'text-amber-700'}`}>{ditemukan.length === kuis.kata.length ? 'Benar! 🎉' : `Baru ${ditemukan.length}/${kuis.kata.length} kata. Coba lagi.`}</span>
-            <button type="button" onClick={() => { setDitemukan([]); awalRef.current = null; setAwal(null); setAkhir(null); setDinilai(false); setPesan('') }} className="rounded-lg border border-teal-300 px-3 py-2 text-sm text-teal-700">Ulangi</button></>}
+        {!dinilai ? <button type="button" onClick={() => { setDinilai(true); onSelesai?.(ditemukan.length === kuis.kata.length) }} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white">{t('Periksa jawaban')}</button>
+          : <><span className={`text-sm font-semibold ${ditemukan.length === kuis.kata.length ? 'text-green-700' : 'text-amber-700'}`}>{ditemukan.length === kuis.kata.length ? t('Benar! 🎉') : t('Baru {a}/{b} kata. Coba lagi.', { a: ditemukan.length, b: kuis.kata.length })}</span>
+            <button type="button" onClick={() => { setDitemukan([]); awalRef.current = null; setAwal(null); setAkhir(null); setDinilai(false); setPesan('') }} className="rounded-lg border border-teal-300 px-3 py-2 text-sm text-teal-700">{t('Ulangi')}</button></>}
       </div>
       {dinilai && kuis.pembahasan && <p className="mt-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">{kuis.pembahasan}</p>}
     </>}
@@ -297,6 +299,7 @@ export default function KuisInteraktif({ kuis, onSelesai }: { kuis: Kuis; onSele
   const jenis = tipeKuis(kuis)
   const kisi = useMemo(() => jenis === 'tts' ? buatKisi(kuis as TTS) : null, [kuis, jenis])
   const belumSiap = validasiKuis(kuis)
+  const { t } = useI18n()
   const selesai = () => {
     if (belumSiap) return
     let benar = false
@@ -315,29 +318,29 @@ export default function KuisInteraktif({ kuis, onSelesai }: { kuis: Kuis; onSele
   if (jenis === 'cari_kata') return <CariKataPlayer kuis={kuis as CariKata} onSelesai={onSelesai} />
   return <div className="rounded-2xl border border-teal-200 bg-white p-4 sm:p-5 text-gray-800">
     <p className="mb-3 text-sm font-semibold">{kuis.pertanyaan}</p>
-    {belumSiap && <p className="text-sm text-amber-700">Kuis belum siap: {belumSiap}</p>}
+    {belumSiap && <p className="text-sm text-amber-700">{t('Kuis belum siap:')} {belumSiap}</p>}
     {jenis === 'pilihan_ganda' && (() => { const q = kuis as PilihanGanda; return <>
-      {q.gambar_url && <img src={q.gambar_url} alt="Gambar soal" className="mb-3 max-h-72 rounded-lg object-contain" />}
+      {q.gambar_url && <img src={q.gambar_url} alt={t('Gambar soal')} className="mb-3 max-h-72 rounded-lg object-contain" />}
       <div className="grid gap-2">{q.pilihan.map((p, i) => <button type="button" key={i} disabled={dinilai} onClick={() => setPilihan(i)}
         className={`rounded-lg border px-3 py-2 text-left text-sm ${pilihan === i ? 'border-teal-500 bg-teal-50' : 'border-gray-200'}`}>{String.fromCharCode(65 + i)}. {p}</button>)}</div>
     </> })()}
     {jenis === 'matching' && (() => { const q = kuis as Matching; return <div className="grid gap-2">
       {q.pasangan.map(p => <div key={p.id} className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:items-center">
-        <span className={chip}>{p.kiri}</span><select disabled={dinilai} aria-label={`Pasangan untuk ${p.kiri}`} value={matching[p.id] || ''}
+        <span className={chip}>{p.kiri}</span><select disabled={dinilai} aria-label={t('Pasangan untuk {x}', { x: p.kiri })} value={matching[p.id] || ''}
           onChange={e => setMatching(v => ({ ...v, [p.id]: e.target.value }))} className="rounded-lg border border-gray-300 bg-white p-2 text-sm">
-          <option value="">Pilih pasangan...</option><Acak items={q.pasangan}>{items => items.map(x => <option key={x.id} value={x.id}>{x.kanan}</option>)}</Acak>
+          <option value="">{t('Pilih pasangan...')}</option><Acak items={q.pasangan}>{items => items.map(x => <option key={x.id} value={x.id}>{x.kanan}</option>)}</Acak>
         </select>
       </div>)}</div> })()}
     {jenis === 'peta' && (() => { const q = kuis as PetaDragDrop; return <>
-      <p className="mb-2 text-xs text-gray-500">Seret label ke titik peta. Di ponsel, ketuk label lalu ketuk titik.</p>
+      <p className="mb-2 text-xs text-gray-500">{t('Seret label ke titik peta. Di ponsel, ketuk label lalu ketuk titik.')}</p>
       <div className="mb-3 flex flex-wrap gap-2">{[...q.titik].reverse().map(p => <button type="button" key={p.id} draggable={!dinilai}
         onDragStart={e => e.dataTransfer.setData('text/plain', p.id)} onClick={() => setSelected(p.id)} disabled={dinilai}
         className={`${chip} ${selected === p.id ? 'ring-2 ring-teal-500' : ''}`}>{p.label}</button>)}</div>
-      <div className="relative inline-block max-w-full"><img src={q.gambar_url} alt="Peta soal" className="block max-h-[550px] max-w-full rounded-lg" />
+      <div className="relative inline-block max-w-full"><img src={q.gambar_url} alt={t('Peta soal')} className="block max-h-[550px] max-w-full rounded-lg" />
         {q.titik.map(p => <button type="button" key={p.id} disabled={dinilai} style={{ left: `${p.x}%`, top: `${p.y}%` }}
-          onDragOver={(e: DragEvent) => e.preventDefault()} onDrop={e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (q.titik.some(t => t.id === id)) setTitik(v => ({ ...v, [p.id]: id })) }}
+          onDragOver={(e: DragEvent) => e.preventDefault()} onDrop={e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (q.titik.some(x => x.id === id)) setTitik(v => ({ ...v, [p.id]: id })) }}
           onClick={() => { if (selected) { setTitik(v => ({ ...v, [p.id]: selected })); setSelected(null) } }}
-          aria-label={`Titik peta ${p.label}`} title="Letakkan jawaban di sini"
+          aria-label={t('Titik peta {x}', { x: p.label })} title={t('Letakkan jawaban di sini')}
           className="absolute min-h-9 min-w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-teal-700 px-2 text-xs font-bold text-white shadow-lg">
           {titik[p.id] ? q.titik.find(x => x.id === titik[p.id])?.label : '?'}
         </button>)}
@@ -347,20 +350,20 @@ export default function KuisInteraktif({ kuis, onSelesai }: { kuis: Kuis; onSele
       <div className="max-w-full overflow-auto"><div className="grid w-max gap-px rounded-lg bg-gray-300 p-px" style={{ gridTemplateColumns: `repeat(${q.kolom}, minmax(0, 2.3rem))` }}>
         {Array.from({ length: q.baris * q.kolom }, (_, i) => { const pos = key(Math.floor(i / q.kolom), i % q.kolom); const cell = kisi?.cells[pos]; return cell
           ? <label key={pos} className="relative block h-9 w-9 bg-white"><span className="absolute left-0.5 top-0 text-[9px] leading-none">{cell.nomor}</span>
-              <input aria-label={`Baris ${Math.floor(i / q.kolom) + 1} kolom ${i % q.kolom + 1}`} maxLength={1} disabled={dinilai} value={huruf[pos] || ''}
+              <input aria-label={t('Baris {r} kolom {c}', { r: Math.floor(i / q.kolom) + 1, c: i % q.kolom + 1 })} maxLength={1} disabled={dinilai} value={huruf[pos] || ''}
                 onChange={e => setHuruf(v => ({ ...v, [pos]: e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase() }))}
                 className="h-full w-full bg-transparent pt-1 text-center text-base font-bold uppercase outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500" /></label>
           : <div key={pos} className="h-9 w-9 bg-gray-700" /> })}
       </div></div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">{(['mendatar', 'menurun'] as const).map(arah => <div key={arah}>
-        <strong className="text-xs capitalize">{arah}</strong><ul className="mt-1 space-y-1 text-xs">{q.kata.filter(w => w.arah === arah).map(w =>
+        <strong className="text-xs capitalize">{t(arah)}</strong><ul className="mt-1 space-y-1 text-xs">{q.kata.filter(w => w.arah === arah).map(w =>
           <li key={w.id}>{kisi?.starts[key(w.baris, w.kolom)] || '?'} ({w.baris + 1},{w.kolom + 1}). {w.petunjuk}</li>)}</ul>
       </div>)}</div>
     </> })()}
     {!belumSiap && <div className="mt-4 flex flex-wrap items-center gap-2">
-      {!dinilai ? <button type="button" onClick={selesai} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">Periksa jawaban</button>
-        : <><p role="status" className={`text-sm font-semibold ${benar ? 'text-green-700' : 'text-amber-700'}`}>{benar ? 'Benar! 🎉' : 'Belum tepat. Coba lagi.'}</p>
-          <button type="button" onClick={reset} className="rounded-lg border border-teal-300 px-3 py-2 text-sm text-teal-700">Ulangi</button></>}
+      {!dinilai ? <button type="button" onClick={selesai} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">{t('Periksa jawaban')}</button>
+        : <><p role="status" className={`text-sm font-semibold ${benar ? 'text-green-700' : 'text-amber-700'}`}>{benar ? t('Benar! 🎉') : t('Belum tepat. Coba lagi.')}</p>
+          <button type="button" onClick={reset} className="rounded-lg border border-teal-300 px-3 py-2 text-sm text-teal-700">{t('Ulangi')}</button></>}
     </div>}
     {dinilai && kuis.pembahasan && <p className="mt-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">{kuis.pembahasan}</p>}
   </div>

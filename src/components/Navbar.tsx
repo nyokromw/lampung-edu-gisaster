@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { LanguageToggle, useI18n } from '@/lib/i18n'
 
 const MENU = [
   {
@@ -87,12 +88,14 @@ export default function Navbar() {
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const matches = query.trim() ? MENU.filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())) : MENU.slice(0, 4)
+  const { t } = useI18n()
+  const q = query.trim().toLowerCase()
+  const matches = q ? MENU.filter(item => item.label.toLowerCase().includes(q) || t(item.label).toLowerCase().includes(q)) : MENU.slice(0, 4)
 
   if (pathname.startsWith('/admin')) return null
 
   return (
-    <nav className="site-nav" aria-label="Navigasi utama">
+    <nav className="site-nav" aria-label={t('Navigasi utama')}>
       <div className="site-nav-inner">
 
         {/* Logo */}
@@ -119,7 +122,7 @@ export default function Navbar() {
                 aria-current={active ? 'page' : undefined}
                 className={`site-nav-link ${active ? 'is-active' : ''}`}>
                 {item.icon}
-                {item.label}
+                {t(item.label)}
               </Link>
             )
           })}
@@ -127,19 +130,21 @@ export default function Navbar() {
 
         <div className="site-search-wrap">
           <form className="site-search" role="search" onSubmit={event => { event.preventDefault(); if (query.trim() && matches[0]) { router.push(matches[0].href); setSearchOpen(false); setQuery('') } }}>
-            <button type="button" aria-label="Cari halaman" className="site-search-trigger" onClick={() => searchRef.current?.focus()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg></button>
-            <input ref={searchRef} type="search" aria-label="Cari halaman" placeholder="Cari halaman atau fitur..." value={query} onChange={event => { setQuery(event.target.value); setSearchOpen(true) }} onFocus={() => setSearchOpen(true)} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false) }} />
+            <button type="button" aria-label={t('Cari halaman')} className="site-search-trigger" onClick={() => searchRef.current?.focus()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg></button>
+            <input ref={searchRef} type="search" aria-label={t('Cari halaman')} placeholder={t('Cari halaman atau fitur...')} value={query} onChange={event => { setQuery(event.target.value); setSearchOpen(true) }} onFocus={() => setSearchOpen(true)} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false) }} />
           </form>
-          {searchOpen && query.trim() && <div className="site-search-results" role="listbox" aria-label="Hasil pencarian halaman">
-            {matches.length ? matches.map(item => <Link key={item.href} href={item.href} role="option" aria-selected={false} onClick={() => { setSearchOpen(false); setQuery('') }} className="site-search-result">{item.icon}<span>{item.label}</span></Link>) : <p>Halaman tidak ditemukan.</p>}
+          {searchOpen && query.trim() && <div className="site-search-results" role="listbox" aria-label={t('Hasil pencarian halaman')}>
+            {matches.length ? matches.map(item => <Link key={item.href} href={item.href} role="option" aria-selected={false} onClick={() => { setSearchOpen(false); setQuery('') }} className="site-search-result">{item.icon}<span>{t(item.label)}</span></Link>) : <p>{t('Halaman tidak ditemukan.')}</p>}
           </div>}
         </div>
+
+        <LanguageToggle />
 
         {/* Mobile hamburger */}
         <button
           className="site-menu-toggle"
           type="button"
-          aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+          aria-label={t(mobileOpen ? 'Tutup menu' : 'Buka menu')}
           aria-expanded={mobileOpen}
           aria-controls="site-mobile-menu"
           onClick={() => setMobileOpen(!mobileOpen)}>
@@ -163,7 +168,7 @@ export default function Navbar() {
                 aria-current={active ? 'page' : undefined}
                 className={`site-mobile-link ${active ? 'is-active' : ''}`}>
                 {item.icon}
-                {item.label}
+                {t(item.label)}
               </Link>
             )
           })}

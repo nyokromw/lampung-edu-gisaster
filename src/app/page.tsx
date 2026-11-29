@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import ImageCarousel from '@/components/ImageCarousel'
+import { useI18n } from '@/lib/i18n'
 
 const features = [
   { title: 'Edukasi Bencana', detail: 'Kenali ancaman, mitigasi, dan langkah kesiapsiagaan.', href: '/materi', tone: 'blue', icon: <><path d="M12 2.5 20 6v5.4c0 5.1-3.3 8.3-8 10.1-4.7-1.8-8-5-8-10.1V6l8-3.5Z" /><path d="M12 6v11m-4-4 4 4 4-4" /></> },
@@ -11,7 +14,8 @@ const features = [
 function Arrow() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg> }
 
 function Landscape() {
-  return <svg className="home-landscape" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ilustrasi siluet Menara Siger, perbukitan, dan pesisir Lampung">
+  const { t } = useI18n()
+  return <svg className="home-landscape" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" role="img" aria-label={t('Ilustrasi siluet Menara Siger, perbukitan, dan pesisir Lampung')}>
     <path fill="#d8efff" d="M0 118c80-66 141-67 218-32 74 34 106 65 178 37 93-36 157-67 248-8 68 44 120 39 199 0 93-45 167-32 226 15 64 51 133 23 201-32 67-55 116-67 170-42v224H0Z" />
     <path fill="#a9d9f4" d="M0 154c84-32 131-26 203 21 46 30 123 45 189 20 68-27 135-19 204 10 74 30 159 22 221-13 82-46 162-38 222 8 47 36 108 47 185 15 86-35 143-88 216-81v146H0Z" />
     <path fill="#69b9e1" d="M0 215c129-27 219 57 320 36 92-18 120-36 234-17 100 16 154 32 265 5 109-27 194-26 280 10 89 37 205-48 341-16v47H0Z" />
@@ -22,28 +26,29 @@ function Landscape() {
 }
 
 export default function HomePage() {
+  const { t } = useI18n()
   return <main className="home-page">
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-cloud home-cloud-one" aria-hidden="true" /><div className="home-cloud home-cloud-two" aria-hidden="true" />
       <div className="home-container home-main-grid">
         <div className="home-copy">
-          <span className="home-eyebrow"><span className="home-eyebrow-dot" />Platform Edukasi Kebencanaan Lampung</span>
+          <span className="home-eyebrow"><span className="home-eyebrow-dot" />{t('Platform Edukasi Kebencanaan Lampung')}</span>
           <h1 id="home-title">Lampung Edu<br /><span>Gisaster</span></h1>
-          <p className="home-lead">Media edukasi bencana berbasis <strong>Web-GIS</strong> dan pendekatan <strong>Deep Learning</strong></p>
-          <p className="home-description">Jelajahi peta rawan bencana, pahami lingkungan sekitar, dan latih kemampuan mengambil keputusan berbasis informasi spasial.</p>
+          <p className="home-lead">{t('Media edukasi bencana berbasis')} <strong>Web-GIS</strong> {t('dan pendekatan')} <strong>Deep Learning</strong></p>
+          <p className="home-description">{t('Jelajahi peta rawan bencana, pahami lingkungan sekitar, dan latih kemampuan mengambil keputusan berbasis informasi spasial.')}</p>
           <div className="home-actions">
-            <Link className="home-button home-button-primary" href="/peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16" /></svg>Jelajahi Peta<Arrow /></Link>
-            <Link className="home-button home-button-secondary" href="/materi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 5C9.5 3.5 6.5 3.5 3 4.5v15c3.5-1 6.5-1 9 .5 2.5-1.5 5.5-1.5 9-.5v-15c-3.5-1-6.5-1-9 .5Zm0 0v15" /></svg>Pelajari Materi<Arrow /></Link>
-            <Link className="home-button home-button-outline" href="/lkpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 8 12 4l9 4-9 4-9-4Zm3 2v6c4 3 8 3 12 0v-6m3-2v8" /></svg>Kerjakan E-LKPD<Arrow /></Link>
+            <Link className="home-button home-button-primary" href="/peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16" /></svg>{t('Jelajahi Peta')}<Arrow /></Link>
+            <Link className="home-button home-button-secondary" href="/materi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 5C9.5 3.5 6.5 3.5 3 4.5v15c3.5-1 6.5-1 9 .5 2.5-1.5 5.5-1.5 9-.5v-15c-3.5-1-6.5-1-9 .5Zm0 0v15" /></svg>{t('Pelajari Materi')}<Arrow /></Link>
+            <Link className="home-button home-button-outline" href="/lkpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 8 12 4l9 4-9 4-9-4Zm3 2v6c4 3 8 3 12 0v-6m3-2v8" /></svg>{t('Kerjakan E-LKPD')}<Arrow /></Link>
           </div>
         </div>
         <div className="home-carousel-wrap"><ImageCarousel /></div>
       </div>
-      <div className="home-container home-features" aria-label="Fitur utama">
-        {features.map(f => <Link key={f.href} href={f.href} className={`home-feature home-feature-${f.tone}`}><span className="home-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{f.icon}</svg></span><span className="home-feature-body"><strong>{f.title}</strong><span>{f.detail}</span></span><span className="home-feature-arrow" aria-hidden="true"><Arrow /></span></Link>)}
+      <div className="home-container home-features" aria-label={t('Fitur utama')}>
+        {features.map(f => <Link key={f.href} href={f.href} className={`home-feature home-feature-${f.tone}`}><span className="home-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{f.icon}</svg></span><span className="home-feature-body"><strong>{t(f.title)}</strong><span>{t(f.detail)}</span></span><span className="home-feature-arrow" aria-hidden="true"><Arrow /></span></Link>)}
       </div>
       <Landscape />
     </section>
-    <footer className="home-footer"><span>Lampung Edu Gisaster · FKIP Universitas Lampung</span><span>Belajar memahami risiko, mulai dari peta.</span></footer>
+    <footer className="home-footer"><span>Lampung Edu Gisaster · FKIP Universitas Lampung</span><span>{t('Belajar memahami risiko, mulai dari peta.')}</span></footer>
   </main>
 }

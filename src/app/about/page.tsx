@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { T } from '@/lib/i18n'
 
 async function getAbout() {
   const { data } = await supabase.from('about').select('*').limit(1).maybeSingle()
@@ -17,8 +18,8 @@ export default async function AboutPage() {
             <img src={about.foto_url} alt="banner" className="w-full max-w-2xl mx-auto rounded-2xl mb-8 object-cover h-48 shadow-lg" />
           )}
           <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-3">{about?.judul || 'Lampung Edu Gisaster'}</h1>
-          <p className="text-teal-300 text-sm font-medium mb-4">{about?.tagline || 'Platform GIS Edukasi Kebencanaan Lampung'}</p>
-          <p className="text-blue-200/70 text-sm max-w-2xl mx-auto leading-relaxed">{about?.deskripsi || 'Platform interaktif untuk meningkatkan Spatial Disaster Literacy siswa SMA di Provinsi Lampung.'}</p>
+          <p className="text-teal-300 text-sm font-medium mb-4">{about?.tagline || <T>Platform GIS Edukasi Kebencanaan Lampung</T>}</p>
+          <p className="text-blue-200/70 text-sm max-w-2xl mx-auto leading-relaxed">{about?.deskripsi || <T>Platform interaktif untuk meningkatkan Spatial Disaster Literacy siswa SMA di Provinsi Lampung.</T>}</p>
         </div>
       </div>
 
@@ -26,7 +27,7 @@ export default async function AboutPage() {
 
         {/* Info platform */}
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <h2 className="font-bold text-gray-800 text-lg mb-5">Tentang Platform</h2>
+          <h2 className="font-bold text-gray-800 text-lg mb-5"><T>Tentang Platform</T></h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: 'Institusi', value: about?.institusi || 'FKIP Universitas Lampung' },
@@ -35,7 +36,7 @@ export default async function AboutPage() {
               { label: 'Versi', value: about?.versi || '1.0.0' },
             ].map(item => (
               <div key={item.label} className="bg-gray-50 rounded-xl p-4">
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">{item.label}</p>
+                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1"><T k={item.label} /></p>
                 <p className="text-sm font-semibold text-gray-800">{item.value}</p>
               </div>
             ))}
@@ -56,7 +57,7 @@ export default async function AboutPage() {
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253M3 12c0 .778.099 1.533.284 2.253" />
                   </svg>
-                  Website
+                  <T>Website</T>
                 </a>
               )}
             </div>
@@ -66,7 +67,7 @@ export default async function AboutPage() {
         {/* Tim */}
         {about?.tim && Array.isArray(about.tim) && about.tim.filter((t: any) => t.nama).length > 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
-            <h2 className="font-bold text-gray-800 text-lg mb-5">Tim Pengembang</h2>
+            <h2 className="font-bold text-gray-800 text-lg mb-5"><T>Tim Pengembang</T></h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {about.tim.filter((t: any) => t.nama).map((t: any, i: number) => (
                 <div key={i} className="flex items-center gap-3 bg-gray-50 rounded-xl p-4">
@@ -89,8 +90,8 @@ export default async function AboutPage() {
 
         {/* SDL Framework */}
         <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-2xl border border-gray-100 p-6">
-          <h2 className="font-bold text-gray-800 text-lg mb-2">Landasan: Spatial Disaster Literacy</h2>
-          <p className="text-sm text-gray-500 mb-5">Platform ini dibangun berdasarkan kerangka SDL yang mengintegrasikan kemampuan berpikir spasial dengan literasi kebencanaan.</p>
+          <h2 className="font-bold text-gray-800 text-lg mb-2"><T>Landasan: Spatial Disaster Literacy</T></h2>
+          <p className="text-sm text-gray-500 mb-5"><T>Platform ini dibangun berdasarkan kerangka SDL yang mengintegrasikan kemampuan berpikir spasial dengan literasi kebencanaan.</T></p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               { code: 'SML', label: 'Mitigasi', color: 'bg-blue-50 border-blue-200 text-blue-800' },
@@ -100,7 +101,7 @@ export default async function AboutPage() {
             ].map(p => (
               <div key={p.code} className={`${p.color} border rounded-xl p-4 text-center`}>
                 <p className="font-bold text-lg">{p.code}</p>
-                <p className="text-xs mt-0.5 font-medium">{p.label}</p>
+                <p className="text-xs mt-0.5 font-medium"><T k={p.label} /></p>
               </div>
             ))}
           </div>

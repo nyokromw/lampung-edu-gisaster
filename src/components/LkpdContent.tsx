@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { useI18n } from '@/lib/i18n'
 
 interface LkpdItem {
   id: string
@@ -78,6 +79,7 @@ const selectClass = "w-full cursor-pointer rounded-xl border border-[#d9e7f4] bg
 export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError = false }: Props) {
   const [filterKab, setFilterKab] = useState<string>('all')
   const [filterBencana, setFilterBencana] = useState<string>('all')
+  const { t } = useI18n()
 
   const kabCounts = useMemo(() => {
     const map: Record<string, number> = {}
@@ -131,14 +133,14 @@ export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError 
       <div className="mb-6 rounded-2xl border border-[#dfebf5] bg-white p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row gap-3 items-end">
           <div className="flex-1 w-full">
-            <label htmlFor="lkpd-kabupaten" className="mb-1.5 block text-xs font-medium text-[#617e9c]">Kabupaten / Kota</label>
+            <label htmlFor="lkpd-kabupaten" className="mb-1.5 block text-xs font-medium text-[#617e9c]">{t('Kabupaten / Kota')}</label>
             <select
               id="lkpd-kabupaten"
               value={filterKab}
               onChange={(e) => setFilterKab(e.target.value)}
               className={selectClass}
             >
-              <option value="all">Semua Kabupaten/Kota ({lkpd.length} LKPD)</option>
+              <option value="all">{t('Semua Kabupaten/Kota ({n} LKPD)', { n: lkpd.length })}</option>
               {allKabupaten.map((name) => (
                 <option key={name} value={name}>
                   {name} ({kabCounts[name] || 0})
@@ -148,17 +150,17 @@ export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError 
           </div>
 
           <div className="flex-1 w-full">
-            <label htmlFor="lkpd-bencana" className="mb-1.5 block text-xs font-medium text-[#617e9c]">Jenis Bencana</label>
+            <label htmlFor="lkpd-bencana" className="mb-1.5 block text-xs font-medium text-[#617e9c]">{t('Jenis Bencana')}</label>
             <select
               id="lkpd-bencana"
               value={filterBencana}
               onChange={(e) => setFilterBencana(e.target.value)}
               className={selectClass}
             >
-              <option value="all">Semua Jenis Bencana</option>
+              <option value="all">{t('Semua Jenis Bencana')}</option>
               {allBencana.map((name) => (
                 <option key={name} value={name}>
-                  {name} ({bencanaCounts[name] || 0})
+                  {t(name)} ({bencanaCounts[name] || 0})
                 </option>
               ))}
             </select>
@@ -170,19 +172,19 @@ export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError 
               onClick={clearFilters}
               className="text-[11px] text-red-500 hover:text-red-700 font-medium cursor-pointer transition-colors whitespace-nowrap px-3 py-2.5"
             >
-              Reset ×
+              {t('Reset')} ×
             </button>
           )}
         </div>
 
-        <p className="mt-3 text-xs text-[#738aa2]" aria-live="polite" role="status">Menampilkan <strong className="font-semibold text-[#235fa7]">{filtered.length}</strong> dari {lkpd.length} E-LKPD</p>
+        <p className="mt-3 text-xs text-[#738aa2]" aria-live="polite" role="status">{t('Menampilkan')} <strong className="font-semibold text-[#235fa7]">{filtered.length}</strong> {t('dari {n} E-LKPD', { n: lkpd.length })}</p>
       </div>
 
       {/* ═══ CONTENT ═══ */}
       {loadError ? <div className="rounded-2xl border border-[#dfebf5] bg-white px-5 py-12 text-center">
-        <p className="font-semibold text-[#193458]">Daftar LKPD belum dapat dimuat.</p>
-        <p className="mt-2 text-sm text-[#617e9c]">Periksa koneksi, lalu coba kembali.</p>
-        <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-xl bg-[#236bd1] px-4 py-2 text-sm font-semibold text-white hover:bg-[#195bb8]">Muat ulang</button>
+        <p className="font-semibold text-[#193458]">{t('Daftar LKPD belum dapat dimuat.')}</p>
+        <p className="mt-2 text-sm text-[#617e9c]">{t('Periksa koneksi, lalu coba kembali.')}</p>
+        <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-xl bg-[#236bd1] px-4 py-2 text-sm font-semibold text-white hover:bg-[#195bb8]">{t('Muat ulang')}</button>
       </div> : filtered.length === 0 ? (
         <div className="rounded-2xl border border-[#dfebf5] bg-white px-5 py-14 text-center">
           <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
@@ -192,18 +194,18 @@ export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError 
           </div>
           {hasFilter ? (
             <>
-              <p className="text-gray-500 text-sm font-medium">Tidak ada E-LKPD untuk filter ini</p>
+              <p className="text-gray-500 text-sm font-medium">{t('Tidak ada E-LKPD untuk filter ini')}</p>
               <button
                 onClick={clearFilters}
                 className="text-blue-600 text-xs font-medium mt-2 hover:underline cursor-pointer"
               >
-                Tampilkan semua
+                {t('Tampilkan semua')}
               </button>
             </>
           ) : (
             <>
-              <p className="text-gray-500 text-sm font-medium">Belum ada E-LKPD tersedia</p>
-              <p className="text-gray-400 text-xs mt-1">Lembar kerja sedang dalam tahap penyusunan</p>
+              <p className="text-gray-500 text-sm font-medium">{t('Belum ada E-LKPD tersedia')}</p>
+              <p className="text-gray-400 text-xs mt-1">{t('Lembar kerja sedang dalam tahap penyusunan')}</p>
             </>
           )}
         </div>
@@ -218,7 +220,7 @@ export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError 
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                   </svg>
-                  <h2 className="text-base font-bold text-[#193458]">{kabName}</h2>
+                  <h2 className="text-base font-bold text-[#193458]">{t(kabName)}</h2>
                   <span className="text-[10px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full font-medium">
                     {items.length} LKPD
                   </span>
@@ -241,21 +243,21 @@ export default function LkpdContent({ lkpd, allKabupaten, allBencana, loadError 
                       className="group flex flex-col rounded-2xl border border-[#dfebf5] bg-white p-5 shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-[#b2d3ee] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246bd0]">
                       <div className="mb-4 flex items-center gap-3">
                         <span className={'grid h-12 w-12 shrink-0 place-items-center rounded-xl ' + tema.warna}><DisasterIcon ikon={tema.ikon} /></span>
-                        <p className="text-xs font-semibold leading-5 text-[#617e9c]">{namaBencana}</p>
+                        <p className="text-xs font-semibold leading-5 text-[#617e9c]">{t(namaBencana)}</p>
                       </div>
                       <h3 className="text-base font-bold leading-snug text-[#19385e] transition-colors group-hover:text-[#1d67c8]">{l.judul}</h3>
                       {fasesAda.length > 0 && <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5">
                         {fasesAda.map(fase => <span key={fase} className="inline-flex items-center gap-1.5 text-[11px] text-[#617e9c]">
-                          <span className={'h-1.5 w-1.5 rounded-full ' + (FASE_STYLE[fase]?.dot || 'bg-slate-400')} aria-hidden="true" />{fase}
+                          <span className={'h-1.5 w-1.5 rounded-full ' + (FASE_STYLE[fase]?.dot || 'bg-slate-400')} aria-hidden="true" />{t(fase)}
                         </span>)}
                       </div>}
                       <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#738aa2]">
-                        <span>{pertanyaan.length} aktivitas</span>
-                        {tipeList.slice(0, 2).map(t => <span key={t}>· {TIPE_LABEL[t] || t}</span>)}
-                        {hasPeta && <span className="rounded-md bg-[#eef6ff] px-2 py-0.5 font-medium text-[#236bd1]">Berbasis peta</span>}
+                        <span>{t('{n} aktivitas', { n: pertanyaan.length })}</span>
+                        {tipeList.slice(0, 2).map(tp => <span key={tp}>· {t(TIPE_LABEL[tp] || tp)}</span>)}
+                        {hasPeta && <span className="rounded-md bg-[#eef6ff] px-2 py-0.5 font-medium text-[#236bd1]">{t('Berbasis peta')}</span>}
                       </div>
                       <div className="mt-auto pt-5">
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#236bd1]">Mulai kerjakan
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#236bd1]">{t('Mulai kerjakan')}
                           <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                         </span>
                       </div>

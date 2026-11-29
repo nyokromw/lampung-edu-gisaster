@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, useCallback } from 'react'
+import { useI18n } from '@/lib/i18n'
 import L from 'leaflet'
 import { Chart, registerables } from 'chart.js'
 
@@ -53,6 +54,7 @@ const crosshairPlugin = {
 Chart.register(crosshairPlugin)
 
 export default function CrossSection({ map, onToolStateChange }: Props) {
+  const { t: tr } = useI18n()
   const [active, setActive] = useState(false)
   const [points, setPoints] = useState<L.LatLng[]>([])
   const [loading, setLoading] = useState(false)
@@ -176,12 +178,12 @@ export default function CrossSection({ map, onToolStateChange }: Props) {
         },
         scales: {
           x: {
-            title: { display: true, text: 'Jarak (km)', font: { size: 9 }, color: '#9ca3af' },
+            title: { display: true, text: tr('Jarak (km)'), font: { size: 9 }, color: '#9ca3af' },
             ticks: { maxTicksLimit: 5, font: { size: 9 }, color: '#9ca3af' },
             grid: { display: false },
           },
           y: {
-            title: { display: true, text: 'Elevasi (mdpl)', font: { size: 9 }, color: '#9ca3af' },
+            title: { display: true, text: tr('Elevasi (mdpl)'), font: { size: 9 }, color: '#9ca3af' },
             ticks: { font: { size: 9 }, color: '#9ca3af' },
             grid: { color: '#f1f5f9' },
             grace: '35%',
@@ -344,8 +346,8 @@ export default function CrossSection({ map, onToolStateChange }: Props) {
     } catch (e: any) {
       console.error('Elevasi error:', e)
       const msg = e.name === 'AbortError'
-        ? 'Timeout — server elevasi tidak merespons. Coba lagi.'
-        : `Gagal ambil data elevasi: ${e.message}`
+        ? tr('Timeout — server elevasi tidak merespons. Coba lagi.')
+        : `${tr('Gagal ambil data elevasi:')} ${e.message}`
       setError(msg)
     }
     setLoading(false)
@@ -353,7 +355,7 @@ export default function CrossSection({ map, onToolStateChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Profil Topografi</p>
+      <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{tr('Profil Topografi')}</p>
 
       <button
         onClick={() => {
@@ -362,26 +364,26 @@ export default function CrossSection({ map, onToolStateChange }: Props) {
         }}
         className={`w-full text-xs py-2 rounded-lg font-medium border transition-all
           ${active ? 'bg-blue-950 text-white border-blue-950' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:bg-blue-50'}`}>
-        {active ? 'Aktif — Klik titik di peta' : 'Mulai Buat Profil'}
+        {tr(active ? 'Aktif — Klik titik di peta' : 'Mulai Buat Profil')}
       </button>
 
       {active && (
         <div className="bg-gray-50 rounded-lg p-3 border border-gray-100 flex flex-col gap-2">
           <p className="text-[11px] text-gray-600">
-            {points.length === 0 ? 'Klik titik awal di peta'
-              : points.length === 1 ? 'Klik titik akhir di peta (atau tambah titik lagi)'
-              : `${points.length} titik dipilih`}
+            {points.length === 0 ? tr('Klik titik awal di peta')
+              : points.length === 1 ? tr('Klik titik akhir di peta (atau tambah titik lagi)')
+              : tr('{n} titik dipilih', { n: points.length })}
           </p>
           <div className="flex gap-1.5">
             {points.length >= 2 && (
               <button onClick={generateProfile} disabled={loading}
                 className="flex-1 text-xs bg-blue-950 text-white py-1.5 rounded-lg font-medium hover:bg-blue-900 disabled:opacity-50 transition-all">
-                {loading ? 'Memuat elevasi...' : 'Buat Profil'}
+                {tr(loading ? 'Memuat elevasi...' : 'Buat Profil')}
               </button>
             )}
             <button onClick={reset}
               className="text-xs text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition-all">
-              Reset
+              {tr('Reset')}
             </button>
           </div>
         </div>
@@ -413,22 +415,22 @@ export default function CrossSection({ map, onToolStateChange }: Props) {
             {hoverInfo ? (
               <div className="flex items-center gap-3 text-white w-full">
                 <div className="flex flex-col leading-tight">
-                  <span className="text-[8px] text-slate-400 uppercase tracking-wide">Jarak</span>
+                  <span className="text-[8px] text-slate-400 uppercase tracking-wide">{tr('Jarak')}</span>
                   <span className="text-[11px] font-semibold tabular-nums">{hoverInfo.dist} km</span>
                 </div>
                 <div className="w-px h-6 bg-slate-600" />
                 <div className="flex flex-col leading-tight">
-                  <span className="text-[8px] text-slate-400 uppercase tracking-wide">Elevasi</span>
+                  <span className="text-[8px] text-slate-400 uppercase tracking-wide">{tr('Elevasi')}</span>
                   <span className="text-[11px] font-semibold tabular-nums">{hoverInfo.elev.toFixed(0)} mdpl</span>
                 </div>
                 <div className="w-px h-6 bg-slate-600" />
                 <div className="flex flex-col leading-tight">
-                  <span className="text-[8px] text-slate-400 uppercase tracking-wide">Koordinat</span>
+                  <span className="text-[8px] text-slate-400 uppercase tracking-wide">{tr('Koordinat')}</span>
                   <span className="text-[10px] font-mono tabular-nums">{hoverInfo.lat.toFixed(4)}, {hoverInfo.lng.toFixed(4)}</span>
                 </div>
               </div>
             ) : (
-              <span className="text-[10px] text-slate-400 italic">Arahkan kursor ke grafik atau garis di peta untuk melihat detail titik</span>
+              <span className="text-[10px] text-slate-400 italic">{tr('Arahkan kursor ke grafik atau garis di peta untuk melihat detail titik')}</span>
             )}
           </div>
 
