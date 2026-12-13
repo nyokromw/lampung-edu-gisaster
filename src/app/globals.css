@@ -229,6 +229,10 @@ body {
 .home-footer { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; padding: 20px max(36px,calc((100vw - 1400px)/2)); background: #f8fcff; color: #738ba6; font-size: 11px; }
 
 @media (max-width: 1280px) { .site-nav-links { gap: 0; }.site-nav-link { font-size: 10px; padding: 9px 6px; }.site-nav-link svg { width: 14px; height: 14px; }.site-nav-inner { gap: 12px; padding: 0 22px; }.site-search-wrap { flex-basis: 185px; }.home-container { width: min(100% - 48px,1400px); }.home-main-grid { gap: 30px; }.home-feature { padding: 15px 11px; gap: 9px; }.home-feature-arrow { display: none; } }
+/* Menu navbar bertambah (Kurikulum): pada layar desktop sedang, kotak cari diciutkan jadi ikon
+   dan melebar saat difokus, agar tautan menu tidak menabrak logo. */
+@media (min-width: 1081px) and (max-width: 1480px) { .site-nav-inner { gap: 10px; }.site-search-wrap { flex: 0 0 38px; min-width: 38px; }.site-search { width: 38px; height: 38px; overflow: hidden; padding: 0 10px; }.site-search:focus-within { position: absolute; z-index: 3; right: 0; top: 0; width: 260px; overflow: visible; }.site-search input { width: 0; opacity: 0; }.site-search:focus-within input { width: 100%; opacity: 1; }.site-search-results { right: 0; left: auto; width: 260px; } }
+@media (min-width: 1081px) and (max-width: 1220px) { .site-nav-link svg { display: none; }.site-brand-name { font-size: 13px; }.site-brand-name span { font-size: 12px; } }
 @media (max-width: 1080px) { .site-nav-links { display: none; }.site-nav-inner { justify-content: space-between; }.site-search-wrap { flex: 0 1 320px; margin-left: auto; }.site-menu-toggle { display: block; }.site-mobile-menu { position: absolute; top: 74px; right: 16px; width: min(330px,calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; display: grid; gap: 3px; padding: 12px; background: #fff; border: 1px solid #dbeaf7; border-radius: 14px; box-shadow: 0 18px 40px rgba(20,65,113,.18); }.site-mobile-link { display: flex; align-items: center; gap: 12px; padding: 11px; border-radius: 9px; color: #325579; font-size: 13px; }.site-mobile-link svg { width: 17px; height: 17px; }.site-mobile-link.is-active,.site-mobile-link:hover { background: #e9f3ff; color: #2065c8; }.home-main-grid { gap: 24px; }.home-features { grid-template-columns: repeat(2,minmax(0,1fr)); }.home-hero { padding-bottom: 90px; } }
 @media (max-width: 760px) { .home-hero { padding: 34px 0 80px; }.home-container { width: min(100% - 36px,570px); }.home-main-grid { grid-template-columns: 1fr; gap: 27px; }.home-copy { padding: 0; }.home-copy h1 { font-size: clamp(42px,10vw,62px); margin: 16px 0 13px; }.home-description { font-size: 13px; }.home-actions { margin-top: 22px; }.home-carousel-wrap { height: clamp(270px,60vw,390px); }.hero-carousel { border-radius: 32px 15px 15px 15px; }.home-features { gap: 11px; margin-top: 22px; }.home-landscape { height: 190px; }.home-footer { padding: 17px 20px; flex-direction: column; text-align: center; gap: 3px; } }
 @media (max-width: 520px) { .site-nav { height: 64px; }.site-nav-inner { padding: 0 16px; }.site-brand-image { width: 36px; height: 36px; }.site-brand-name { font-size: 13px; }.site-brand-name span { font-size: 12px; }.site-search-wrap { flex-basis: 38px; min-width: 38px; margin-left: auto; }.site-search { width: 38px; height: 38px; overflow: hidden; padding: 0 10px; }.site-search:focus-within { position: absolute; z-index: 3; right: 0; top: 0; width: min(230px,calc(100vw - 125px)); overflow: visible; }.site-search input { width: 0; opacity: 0; }.site-search:focus-within input { width: 100%; opacity: 1; }.site-mobile-menu { top: 64px; }.home-actions { gap: 8px; }.home-button { min-height: 40px; padding: 0 12px; font-size: 10px; }.home-carousel-wrap { height: 265px; }.hero-carousel-caption { left: 13px; bottom: 12px; max-width: calc(100% - 115px); }.hero-carousel-caption p { font-size: 10px; padding: 7px 9px; }.hero-carousel-arrow { bottom: 11px; width: 29px; height: 29px; }.hero-carousel-prev { right: 48px; }.hero-carousel-next { right: 12px; }.hero-carousel-dots { bottom: 52px; }.home-features { grid-template-columns: 1fr; }.home-feature { min-height: 90px; align-items: center; }.home-feature-arrow { display: grid; }.home-landscape { height: 160px; } }
@@ -240,3 +244,14 @@ body {
 .lang-toggle button:hover { color: #1c4d80; }
 .lang-toggle button.is-active { background: #1c4d80; color: #fff; }
 @media (max-width: 520px) { .lang-toggle button { min-width: 30px; height: 26px; padding: 0 6px; font-size: 10px; } }
+
+/* Tombol & panel Tujuan Pembelajaran di halaman Peta */
+.tujuan-peta {
+  position: fixed;
+  left: 16px;
+  bottom: 24px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}

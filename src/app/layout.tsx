@@ -15,8 +15,10 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Lampung Edu Gisaster',
+  title: { default: 'Lampung Edu Gisaster', template: '%s | Lampung Edu Gisaster' },
   description: 'Platform GIS Edukasi Kebencanaan Lampung / Lampung Disaster Education GIS Platform',
+  applicationName: 'Lampung Edu Gisaster',
+  keywords: ['Web-GIS', 'mitigasi bencana', 'literasi bencana', 'geografi', 'Kurikulum Merdeka', 'Fase F', 'Capaian Pembelajaran', 'Tujuan Pembelajaran', 'Bandar Lampung'],
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

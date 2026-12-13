@@ -2,7 +2,10 @@
 // Teks yang tidak ada di sini akan tampil dalam Bahasa Indonesia.
 // {n}, {x}, dst. adalah tempat angka/nama yang diisi otomatis.
 
+import { EN_KURIKULUM } from './en-kurikulum'
+
 export const EN: Record<string, string> = {
+  ...EN_KURIKULUM,
   // ── Navigasi & umum ──
   'Beranda': 'Home',
   'Materi Mitigasi': 'Mitigation Lessons',
