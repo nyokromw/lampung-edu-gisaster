@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import MateriReader from './MateriReader'
 import { T } from '@/lib/i18n'
+import { TujuanUntuk } from '@/components/TujuanPembelajaran'
 
 export default async function MateriDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -31,6 +32,9 @@ export default async function MateriDetailPage({ params }: { params: Promise<{ i
         </div>
         <h1 className="text-2xl font-bold mt-3 text-gray-800">{materi.judul}</h1>
       </div>
+
+      <TujuanUntuk jenis="materi" id={materi.id} className="mb-6"
+        info={{ judul: materi.judul, jenisBencana: materi.jenis_bencana?.nama ?? null, konsepDasar: !!materi.is_konsep_dasar }} />
 
       {punyaSegmen ? (
         // Materi microlearning baru (segmen + blok + kuis)

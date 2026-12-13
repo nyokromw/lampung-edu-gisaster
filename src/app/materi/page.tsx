@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useI18n } from '@/lib/i18n'
+import { pertemuanUntuk, useKurikulum } from '@/lib/kurikulum'
 
 type Materi = {
   id: string | number
@@ -87,6 +88,7 @@ export default function MateriPage() {
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState('semua')
   const { t } = useI18n()
+  const kurikulum = useKurikulum()
 
   useEffect(() => {
     let active = true
@@ -177,7 +179,14 @@ export default function MateriPage() {
             return <Link key={m.id} href={'/materi/' + m.id} className="group flex flex-col overflow-hidden rounded-2xl border border-[#dfebf5] bg-white shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-[#b2d3ee] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#246bd0]">
               <SampulMateri materi={m} label={label} tone={tone} />
               <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[#0b91a6]">{t(label)}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#0b91a6]">{t(label)}</p>
+                  {kurikulum && (() => {
+                    const no = pertemuanUntuk(kurikulum, 'materi', String(m.id), { judul: m.judul, jenisBencana: m.jenis_bencana?.nama ?? null, konsepDasar: !!m.is_konsep_dasar })
+                      .filter(n => kurikulum.pertemuan.some(p => p.no === n && p.tp.length))
+                    return no.length ? <span title={t('Tujuan Pembelajaran')} className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800">{t('TP Pertemuan {n}', { n: no.join(', ') })}</span> : null
+                  })()}
+                </div>
                 <h3 className="mt-2 text-base font-bold leading-snug text-[#19385e] group-hover:text-[#1d67c8]">{m.judul}</h3>
                 <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-xs">
                   <span className="text-[#738aa2]">{t('{n} subbab', { n: info.jumlah })}{info.adaKuis ? ` · ${t('Kuis')}` : ''}</span>

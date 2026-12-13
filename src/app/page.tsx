@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import ImageCarousel from '@/components/ImageCarousel'
 import { useI18n } from '@/lib/i18n'
+import { jumlahTp, useKurikulum } from '@/lib/kurikulum'
 
 const features = [
   { title: 'Edukasi Bencana', detail: 'Kenali ancaman, mitigasi, dan langkah kesiapsiagaan.', href: '/materi', tone: 'blue', icon: <><path d="M12 2.5 20 6v5.4c0 5.1-3.3 8.3-8 10.1-4.7-1.8-8-5-8-10.1V6l8-3.5Z" /><path d="M12 6v11m-4-4 4 4 4-4" /></> },
@@ -23,6 +24,32 @@ function Landscape() {
     <g transform="translate(86 110)" fill="#155f89" stroke="#155f89" strokeLinejoin="round"><path d="M22 110h71l-9-10H30Z" /><path d="M29 99h58L78 64H38Z" /><path d="M38 63h40l-7-12H45Z" /><path d="M47 50h22l-3-21H50Z" /><path d="M54 28h8L58 4Z" /><path d="M17 62q9 16 20-2 8 15 21-3 13 18 22 3 12 17 23 2-7 25-29 15H47Q24 86 17 62Z" strokeWidth="2" /><path d="M41 91h33m-29-9h25" fill="none" stroke="#a9d9f4" strokeWidth="3" /></g>
     <path fill="#eef9ff" d="M0 254c164-15 303 34 463 22 125-9 200-27 350-9 138 17 265 1 370-14 113-17 173-7 257 7v20H0Z" />
   </svg>
+}
+
+function KurikulumBand() {
+  const { t } = useI18n()
+  const k = useKurikulum()
+  if (!k) return null
+  return <section className="bg-white px-5 py-10" aria-labelledby="home-kurikulum">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 rounded-3xl border border-teal-100 bg-gradient-to-br from-teal-50 to-sky-50 p-6 sm:p-8 lg:flex-row lg:items-center">
+      <div className="flex-1">
+        <p className="text-xs font-bold uppercase tracking-widest text-teal-700">{t('Selaras Kurikulum Merdeka')}</p>
+        <h2 id="home-kurikulum" className="mt-2 text-2xl font-extrabold text-[#19385e]">{t('Capaian & Tujuan Pembelajaran')}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{t('Setiap materi, peta, E-LKPD, dan kuis di web ini dirancang untuk mencapai Capaian Pembelajaran Geografi Fase F pada elemen Pemahaman Konsep dan Keterampilan Proses.')}</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#19385e]">
+          {[t('Kelas {k} / Fase {f}', { k: k.identitas.kelas, f: k.identitas.fase }), t(k.identitas.mapel), t('{n} pertemuan', { n: k.pertemuan.length }), t('{n} TP', { n: jumlahTp(k) })].map(x =>
+            <span key={x} className="rounded-full border border-teal-200 bg-white px-3 py-1.5">{x}</span>)}
+        </div>
+      </div>
+      <ol className="grid flex-1 gap-2 sm:grid-cols-2">
+        {k.pertemuan.map(p => <li key={p.no}><Link href="/kurikulum#tp" className="flex h-full gap-3 rounded-2xl border border-white bg-white/80 p-3 text-sm shadow-sm hover:border-teal-200">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#19385e] text-xs font-extrabold text-white">{p.no}</span>
+          <span><span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400">{t('Pertemuan {n}', { n: p.no })} · {t('{n} TP', { n: p.tp.length })}</span><span className="font-semibold leading-snug text-slate-800">{t(p.judul)}</span></span>
+        </Link></li>)}
+      </ol>
+    </div>
+    <div className="mx-auto mt-4 max-w-6xl text-right"><Link href="/kurikulum" className="text-sm font-semibold text-teal-700 hover:underline">{t('Lihat CP & TP lengkap')} →</Link></div>
+  </section>
 }
 
 export default function HomePage() {
@@ -49,6 +76,7 @@ export default function HomePage() {
       </div>
       <Landscape />
     </section>
+    <KurikulumBand />
     <footer className="home-footer"><span>Lampung Edu Gisaster · FKIP Universitas Lampung</span><span>{t('Belajar memahami risiko, mulai dari peta.')}</span></footer>
   </main>
 }

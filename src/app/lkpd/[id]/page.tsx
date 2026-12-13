@@ -4,6 +4,8 @@ import { useEffect, useState, useRef, useMemo } from 'react'
 import { useI18n } from '@/lib/i18n'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { pertemuanUntuk, useKurikulum } from '@/lib/kurikulum'
+import TujuanPembelajaran from '@/components/TujuanPembelajaran'
 import dynamic from 'next/dynamic'
 import { Chart, registerables } from 'chart.js'
 
@@ -1329,6 +1331,10 @@ export default function LkpdDetailPage() {
   const { t: tr } = useI18n()
   const params = useParams()
   const [lkpd, setLkpd] = useState<Lkpd | null>(null)
+  const kurikulum = useKurikulum()
+  const pertemuanTp = useMemo(() => kurikulum && lkpd
+    ? pertemuanUntuk(kurikulum, 'lkpd', lkpd.id, { judul: lkpd.judul, jenisBencana: lkpd.jenis_bencana?.nama })
+    : [], [kurikulum, lkpd])
   const [loading, setLoading] = useState(true)
   const [identitas, setIdentitas] = useState<{ nama: string; sekolah: string; kelas: string; anggota: string[] }>({ nama: '', sekolah: '', kelas: '', anggota: [] })
   const [identitasSelesai, setIdentitasSelesai] = useState(false)
@@ -1596,6 +1602,16 @@ export default function LkpdDetailPage() {
           </div>
         </div>`
 
+      const escHtml = (x: string) => x.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+      const pertemuanPdf = (kurikulum?.pertemuan || []).filter(p => pertemuanTp.includes(p.no) && p.tp.length)
+      if (pertemuanPdf.length) {
+        container.innerHTML += `<div style="margin-bottom:20px;border:1px solid #99f6e4;border-radius:8px;overflow:hidden">
+          <div style="background:#0f766e;color:white;padding:8px 14px;font-size:11px;font-weight:700;letter-spacing:1px">${escHtml(tr('TUJUAN PEMBELAJARAN'))}</div>
+          <div style="padding:10px 14px">${pertemuanPdf.map(p => `<div style="font-size:11px;font-weight:700;color:#115e59;margin:4px 0">${escHtml(tr('Pertemuan {n}', { n: p.no }))}: ${escHtml(tr(p.judul))}</div>
+            ${p.tp.map((x, i) => `<div style="display:flex;gap:8px;font-size:11px;line-height:1.5;color:#334155;margin-bottom:3px"><b style="min-width:42px;color:#0f766e">TP ${p.no}.${i + 1}</b><span>${escHtml(tr(x.teks))}${x.solo ? ` <i style="color:#64748b">(SOLO: ${escHtml(x.solo)})</i>` : ''}</span></div>`).join('')}`).join('')}</div>
+        </div>`
+      }
+
       if (lkpd.bahan_bacaan || (lkpd.bahan_gambar && lkpd.bahan_gambar.length)) {
         const gambarHtml = (lkpd.bahan_gambar || []).map((g, gi) => `<img src="${g}" alt="Gambar bahan bacaan ${gi + 1}" style="width:100%;border:1px solid #e2e8f0;border-radius:6px;margin-top:8px" />`).join('')
         container.innerHTML += `
@@ -1753,6 +1769,7 @@ export default function LkpdDetailPage() {
           )}
           <div className="mt-3 flex items-center gap-2 text-xs text-blue-200/60"><span>{tr('{n} aktivitas', { n: lkpd.pertanyaan?.length || 0 })}</span><span>·</span><span>{tr('Pembelajaran Mendalam')}</span></div>
         </div>
+        <TujuanPembelajaran pertemuan={pertemuanTp} terbuka={false} className="mb-5" />
         <div className="bg-white rounded-2xl border border-gray-200 p-6">
           <h2 className="font-bold text-gray-800 text-sm mb-1">{tr('Isi Identitas Dulu')}</h2><p className="text-[11px] text-gray-400 mb-4">{tr('Bisa perorangan atau kelompok — tambahkan anggota bila mengerjakan berkelompok.')}</p>
           <div className="flex flex-col gap-3">
@@ -1929,6 +1946,8 @@ export default function LkpdDetailPage() {
                   )}
                 </div>
               </div>
+
+              <TujuanPembelajaran pertemuan={pertemuanTp} className="mt-5" />
 
               {/* Ringkasan 3 fase */}
               <div className="grid sm:grid-cols-3 gap-3 mt-5">
